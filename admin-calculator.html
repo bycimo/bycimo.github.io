@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel &amp; Kalkulator GO — ByCimo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F8FD;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --blue-soft: #DCEAFE;
+      --blue-accent: #2563EB;
+      --blue-dark: #1E3A8A;
+      --blue-border: #BFDBFE;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 64px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 248, 253, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-border);
+      text-decoration: none;
+    }
+
+    .page-badge {
+      background: #1E3A8A;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-link {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-border);
+      background: var(--surface);
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .btn-refresh {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #CBD5E1;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 0;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.05);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .rate-pill-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .rate-pill-bar strong {
+      color: var(--ink);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--blue-accent);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .res-box {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .res-box.dp {
+      background: var(--green-soft);
+      border-color: #86EFAC;
+    }
+
+    .res-box.total {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+    }
+
+    .res-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .res-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .res-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .cat-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .cat-row input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      font-size: 12.5px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-del {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #FCA5A5;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-cat-box {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .cat-row, .add-cat-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-add {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--blue-accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    textarea.tsv-box {
+      width: 100%;
+      min-height: 170px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .note-box {
+      background: #F9FBFF;
+      border: 1px dashed var(--blue-border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 12px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--blue-dark);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary.copied {
+      background: var(--green);
+    }
+
+    .btn-ghost {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <a href="./index.html" class="brand-pill">ByCimo</a>
+      <span class="page-badge">ADMIN PANEL &amp; KALKULATOR</span>
+    </div>
+    <div class="top-actions">
+      <a href="./customer-calculator.html" class="btn-link">Versi Customer</a>
+      <a href="./index.html" class="btn-link">← Cek Order</a>
+      <button type="button" class="btn-refresh" id="refreshRateBtn">Sync Sheets</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="rate-pill-bar">
+      <span id="rateSourceInfo">Memuat rate terbaru...</span>
+      <span id="activeRateSummary">KRW: 14.1 • Cargo: Rp 300.000/kg • Round: Rp 5.000</span>
+    </div>
+
+    <div class="layout-grid">
+      <div>
+        <section class="card">
+          <div class="card-title">Kalkulator Estimasi GO (Live Preview)</div>
+          <div class="card-sub">
+            Ubah kurs, ongkir, atau kategori di panel kanan untuk langsung melihat efeknya pada hitungan estimasi di bawah.
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="currSelect">Mata Uang Asal</label>
+              <select id="currSelect"></select>
+            </div>
+            <div class="field">
+              <label for="priceInput">Harga Barang</label>
+              <input type="text" id="priceInput" inputmode="decimal" value="15000" />
+            </div>
+            <div class="field">
+              <label for="qtyInput">Jumlah (Qty)</label>
+              <input type="text" id="qtyInput" inputmode="numeric" value="1" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="weightInput">Berat / Pcs (Gram)</label>
+              <input type="text" id="weightInput" inputmode="decimal" value="100" />
+            </div>
+            <div class="field">
+              <label for="shipSelect">Jalur Pengiriman</label>
+              <select id="shipSelect">
+                <option value="Cargo">Cargo</option>
+                <option value="EMS">EMS</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="catSelect">Kategori Barang</label>
+              <select id="catSelect"></select>
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <div class="res-box dp">
+              <div class="res-label">DP Fullpayment (Harga Awal × Kurs)</div>
+              <div class="res-val" id="dpOut">Rp 0</div>
+              <div class="res-sub" id="dpSubOut">Dibulatkan ke atas per Rp 5.000</div>
+            </div>
+            <div class="res-box total">
+              <div class="res-label">Estimasi Total Bersih INA</div>
+              <div class="res-val" id="totalOut">Rp 0</div>
+              <div class="res-sub" id="totalSubOut">Per pcs &amp; total qty</div>
+            </div>
+          </div>
+
+          <div class="note-box">
+            • DP = <strong>(Harga Awal × Kurs)</strong> dibulatkan ke atas kelipatan pembulatan.<br />
+            • Total INA = <strong>(Harga Awal × Kurs) + (Berat kg × Tarif/kg) + Fee Kategori</strong> per pcs × qty, dibulatkan ke atas kelipatan pembulatan.
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="copyEstBtn">Salin Ringkasan Estimasi</button>
+            <button type="button" class="btn-ghost" id="resetCalcBtn">Reset Simulasi</button>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <div class="card-title">Pengaturan Tarif &amp; Pembulatan</div>
+          <div class="card-sub">Edit nilai di bawah untuk simulasi cepat lalu salin ke Google Sheets.</div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="krwRateInput">Kurs KRW</label>
+              <input type="text" id="krwRateInput" inputmode="decimal" value="14.1" />
+            </div>
+            <div class="field">
+              <label for="jpyRateInput">Kurs JPY</label>
+              <input type="text" id="jpyRateInput" inputmode="decimal" value="112" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="cargoRateInput">Cargo / kg (Rp)</label>
+              <input type="text" id="cargoRateInput" inputmode="numeric" value="300000" />
+            </div>
+            <div class="field">
+              <label for="emsRateInput">EMS / kg (Rp)</label>
+              <input type="text" id="emsRateInput" inputmode="numeric" value="260000" />
+            </div>
+            <div class="field">
+              <label for="roundInput">Pembulatan (Rp)</label>
+              <input type="text" id="roundInput" inputmode="numeric" value="5000" />
+            </div>
+          </div>
+
+          <div class="card-title" style="margin-top: 6px;">Kategori Barang &amp; Fee / Pcs</div>
+          <div class="card-sub" style="margin-bottom: 8px;">Tambah kategori baru atau ubah nominal fee kategori.</div>
+
+          <div class="add-cat-box">
+            <input type="text" id="newCatName" placeholder="Nama kategori (mis. Lightstick)" />
+            <input type="text" id="newCatFee" inputmode="numeric" placeholder="Fee Rp (mis. 25000)" />
+            <button type="button" class="btn-add" id="addCatBtn">+ Tambah</button>
+          </div>
+
+          <div class="cat-list" id="catListEditor"></div>
+
+          <div class="card-title" style="margin-top: 8px;">Format Siap Copy-Paste ke Google Sheets</div>
+          <div class="card-sub" style="margin-bottom: 8px;">
+            Klik <strong>Salin untuk Sheets</strong> lalu paste langsung ke sel A1 di Google Sheets.
+          </div>
+          <textarea class="tsv-box" id="sheetsOutputBox" readonly></textarea>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="copySheetsBtn">Salin untuk Sheets</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const RATES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTSLmSQcyEKAF58Pmr_jYOHrTu0kclOAwYf000CeqtS2udoVNq22Q82nFN_BSEoRrngNpOojMO7n-Yq/pub?output=csv";
+
+      let CURRENCY_RATES = {
+        KRW: 14.1,
+        JPY: 112,
+        CNY: 2280,
+        USD: 16300,
+        SGD: 12200,
+        THB: 485,
+        TWD: 515,
+        MYR: 3750,
+        HKD: 2100,
+        EUR: 17500,
+        GBP: 20600,
+        AUD: 10600
+      };
+
+      let SHIPPING_RATES_PER_KG = {
+        EMS: 260000,
+        Cargo: 300000
+      };
+
+      let CATEGORY_FEES = {
+        Photocard: 10000,
+        Album: 15000,
+        Merch: 20000,
+        Skincare: 20000,
+        Baju: 25000,
+        Tas: 35000,
+        Sepatu: 45000
+      };
+
+      let ROUND_TO = 5000;
+
+      const CURRENCY_LABELS = {
+        KRW: "Korea Selatan (KRW)",
+        JPY: "Jepang (JPY)",
+        CNY: "China (CNY)",
+        USD: "Amerika Serikat (USD)",
+        SGD: "Singapura (SGD)",
+        THB: "Thailand (THB)",
+        TWD: "Taiwan (TWD)",
+        MYR: "Malaysia (MYR)",
+        HKD: "Hong Kong (HKD)",
+        EUR: "Eropa (EUR)",
+        GBP: "Inggris (GBP)",
+        AUD: "Australia (AUD)"
+      };
+
+      const currSelect = document.getElementById("currSelect");
+      const priceInput = document.getElementById("priceInput");
+      const qtyInput = document.getElementById("qtyInput");
+      const weightInput = document.getElementById("weightInput");
+      const shipSelect = document.getElementById("shipSelect");
+      const catSelect = document.getElementById("catSelect");
+
+      const krwRateInput = document.getElementById("krwRateInput");
+      const jpyRateInput = document.getElementById("jpyRateInput");
+      const cargoRateInput = document.getElementById("cargoRateInput");
+      const emsRateInput = document.getElementById("emsRateInput");
+      const roundInput = document.getElementById("roundInput");
+
+      const newCatName = document.getElementById("newCatName");
+      const newCatFee = document.getElementById("newCatFee");
+      const addCatBtn = document.getElementById("addCatBtn");
+      const catListEditor = document.getElementById("catListEditor");
+      const sheetsOutputBox = document.getElementById("sheetsOutputBox");
+
+      const dpOut = document.getElementById("dpOut");
+      const dpSubOut = document.getElementById("dpSubOut");
+      const totalOut = document.getElementById("totalOut");
+      const totalSubOut = document.getElementById("totalSubOut");
+      const rateSourceInfo = document.getElementById("rateSourceInfo");
+      const activeRateSummary = document.getElementById("activeRateSummary");
+      const refreshRateBtn = document.getElementById("refreshRateBtn");
+      const copyEstBtn = document.getElementById("copyEstBtn");
+      const resetCalcBtn = document.getElementById("resetCalcBtn");
+      const copySheetsBtn = document.getElementById("copySheetsBtn");
+
+      function parseNum(val, fallback) {
+        if (typeof val === "number") return isNaN(val) ? (fallback || 0) : val;
+        if (!val && val !== 0) return fallback || 0;
+        const n = parseFloat(String(val).trim().replace(",", "."));
+        return isNaN(n) || n < 0 ? (fallback || 0) : n;
+      }
+
+      function fmtRp(n) {
+        return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+      }
+
+      function parseCsvLine(line) {
+        const result = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === "," && !inQuotes) {
+            result.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        result.push(cur.trim());
+        return result;
+      }
+
+      function matchKeyIgnoreCase(obj, key) {
+        const target = String(key || "").trim().toLowerCase();
+        return Object.keys(obj).find(function (k) {
+          return k.toLowerCase() === target;
+        });
+      }
+
+      function syncAdminInputsFromState() {
+        krwRateInput.value = CURRENCY_RATES.KRW;
+        jpyRateInput.value = CURRENCY_RATES.JPY;
+        cargoRateInput.value = SHIPPING_RATES_PER_KG.Cargo;
+        emsRateInput.value = SHIPPING_RATES_PER_KG.EMS;
+        roundInput.value = ROUND_TO;
+      }
+
+      function populateDropdowns() {
+        const prevCurr = currSelect.value || "KRW";
+        const prevCat = catSelect.value || "Photocard";
+
+        currSelect.innerHTML = "";
+        Object.keys(CURRENCY_RATES).forEach(function (code) {
+          const opt = document.createElement("option");
+          opt.value = code;
+          opt.textContent = CURRENCY_LABELS[code] || code;
+          currSelect.appendChild(opt);
+        });
+        currSelect.value = CURRENCY_RATES[prevCurr] !== undefined ? prevCurr : "KRW";
+
+        catSelect.innerHTML = "";
+        Object.keys(CATEGORY_FEES).forEach(function (cat) {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          catSelect.appendChild(opt);
+        });
+        catSelect.value = CATEGORY_FEES[prevCat] !== undefined ? prevCat : (Object.keys(CATEGORY_FEES)[0] || "Photocard");
+      }
+
+      function renderCategoryEditor() {
+        catListEditor.innerHTML = "";
+        Object.keys(CATEGORY_FEES).forEach(function (cat) {
+          const row = document.createElement("div");
+          row.className = "cat-row";
+
+          const nameInp = document.createElement("input");
+          nameInp.type = "text";
+          nameInp.value = cat;
+
+          const feeInp = document.createElement("input");
+          feeInp.type = "text";
+          feeInp.inputMode = "numeric";
+          feeInp.value = CATEGORY_FEES[cat];
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-del";
+          delBtn.textContent = "Hapus";
+
+          nameInp.addEventListener("change", function () {
+            const nextName = nameInp.value.trim();
+            if (!nextName || nextName === cat) {
+              nameInp.value = cat;
+              return;
+            }
+            const nextMap = {};
+            Object.keys(CATEGORY_FEES).forEach(function (k) {
+              if (k === cat) {
+                nextMap[nextName] = parseNum(feeInp.value, CATEGORY_FEES[k]);
+              } else {
+                nextMap[k] = CATEGORY_FEES[k];
+              }
+            });
+            CATEGORY_FEES = nextMap;
+            populateDropdowns();
+            renderCategoryEditor();
+            refreshAll();
+          });
+
+          feeInp.addEventListener("input", function () {
+            CATEGORY_FEES[cat] = parseNum(feeInp.value, 0);
+            refreshAll();
+          });
+
+          delBtn.addEventListener("click", function () {
+            delete CATEGORY_FEES[cat];
+            populateDropdowns();
+            renderCategoryEditor();
+            refreshAll();
+          });
+
+          row.appendChild(nameInp);
+          row.appendChild(feeInp);
+          row.appendChild(delBtn);
+          catListEditor.appendChild(row);
+        });
+      }
+
+      function updateSheetsExport() {
+        const rows = ["key\tvalue\tketerangan"];
+        Object.keys(CURRENCY_RATES).forEach(function (code) {
+          rows.push(code + "\t" + CURRENCY_RATES[code] + "\tKurs " + code);
+        });
+        rows.push("Cargo\t" + SHIPPING_RATES_PER_KG.Cargo + "\tOngkir Cargo / kg");
+        rows.push("EMS\t" + SHIPPING_RATES_PER_KG.EMS + "\tOngkir EMS / kg");
+        rows.push("round_to\t" + ROUND_TO + "\tPembulatan ke atas");
+        Object.keys(CATEGORY_FEES).forEach(function (cat) {
+          rows.push(cat + "\t" + CATEGORY_FEES[cat] + "\tFee kategori " + cat);
+        });
+        sheetsOutputBox.value = rows.join("\n");
+      }
+
+      function calculate() {
+        const curr = currSelect.value || "KRW";
+        const rate = parseNum(CURRENCY_RATES[curr], 0);
+        const priceForeign = parseNum(priceInput.value, 0);
+        const qty = Math.max(1, Math.round(parseNum(qtyInput.value, 1)));
+        const weightGram = parseNum(weightInput.value, 0);
+        const shipMethod = shipSelect.value === "EMS" ? "EMS" : "Cargo";
+        const ratePerKg = parseNum(SHIPPING_RATES_PER_KG[shipMethod], 0);
+        const cat = catSelect.value || Object.keys(CATEGORY_FEES)[0] || "Photocard";
+        const feePerPcs = parseNum(CATEGORY_FEES[cat], 0);
+        const step = Math.max(1, Math.round(parseNum(ROUND_TO, 5000)));
+
+        const baseRpPerPcs = priceForeign * rate;
+        const shipRpPerPcs = (weightGram / 1000) * ratePerKg;
+        const perPcs = Math.ceil((baseRpPerPcs + shipRpPerPcs + feePerPcs) / step) * step;
+        const totalAll = perPcs * qty;
+
+        const dpPerPcs = Math.ceil(baseRpPerPcs / step) * step;
+        const dpAll = dpPerPcs * qty;
+
+        dpOut.textContent = fmtRp(dpAll);
+        dpSubOut.textContent = fmtRp(dpPerPcs) + " / pcs × " + qty + " pcs (" + priceForeign + " × " + rate + ")";
+        totalOut.textContent = fmtRp(totalAll);
+        totalSubOut.textContent = fmtRp(perPcs) + " / pcs × " + qty + " pcs";
+
+        activeRateSummary.textContent =
+          curr + ": " + rate + " • " + shipMethod + ": " + fmtRp(ratePerKg) + "/kg • Round: " + fmtRp(step);
+      }
+
+      function refreshAll() {
+        updateSheetsExport();
+        calculate();
+      }
+
+      async function loadRatesFromSheets(isManual) {
+        if (isManual) refreshRateBtn.textContent = "Memuat...";
+        try {
+          const sep = RATES_CSV_URL.includes("?") ? "&" : "?";
+          const res = await fetch(RATES_CSV_URL + sep + "t=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+
+          const csvText = await res.text();
+          const lines = csvText.split(/\r?\n/).filter(Boolean);
+          let updatedCount = 0;
+
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            const rawKey = (cols[0] || "").trim();
+            const numVal = parseFloat(String(cols[1] || "").replace(",", ".").trim());
+            if (!rawKey || isNaN(numVal)) continue;
+
+            const currKey = matchKeyIgnoreCase(CURRENCY_RATES, rawKey);
+            const shipKey = matchKeyIgnoreCase(SHIPPING_RATES_PER_KG, rawKey);
+
+            if (currKey) {
+              CURRENCY_RATES[currKey] = numVal;
+              updatedCount++;
+            } else if (shipKey) {
+              SHIPPING_RATES_PER_KG[shipKey] = numVal;
+              updatedCount++;
+            } else if (rawKey.toLowerCase() === "round_to") {
+              ROUND_TO = Math.max(1, Math.round(numVal));
+              updatedCount++;
+            } else {
+              const catKey = matchKeyIgnoreCase(CATEGORY_FEES, rawKey) || rawKey;
+              CATEGORY_FEES[catKey] = numVal;
+              updatedCount++;
+            }
+          }
+
+          syncAdminInputsFromState();
+          populateDropdowns();
+          renderCategoryEditor();
+          if (updatedCount > 0) {
+            rateSourceInfo.innerHTML = "Rate tersinkron dari <strong>Google Sheets</strong>";
+          } else {
+            rateSourceInfo.innerHTML = "Memakai rate default (pastikan sheet sudah <strong>Publish to web</strong> CSV)";
+          }
+        } catch (e) {
+          rateSourceInfo.innerHTML = "Memakai rate default (belum terhubung ke CSV sheet)";
+        } finally {
+          refreshRateBtn.textContent = "Sync Sheets";
+          refreshAll();
+        }
+      }
+
+      krwRateInput.addEventListener("input", function () {
+        CURRENCY_RATES.KRW = parseNum(krwRateInput.value, CURRENCY_RATES.KRW);
+        refreshAll();
+      });
+      jpyRateInput.addEventListener("input", function () {
+        CURRENCY_RATES.JPY = parseNum(jpyRateInput.value, CURRENCY_RATES.JPY);
+        refreshAll();
+      });
+      cargoRateInput.addEventListener("input", function () {
+        SHIPPING_RATES_PER_KG.Cargo = parseNum(cargoRateInput.value, SHIPPING_RATES_PER_KG.Cargo);
+        refreshAll();
+      });
+      emsRateInput.addEventListener("input", function () {
+        SHIPPING_RATES_PER_KG.EMS = parseNum(emsRateInput.value, SHIPPING_RATES_PER_KG.EMS);
+        refreshAll();
+      });
+      roundInput.addEventListener("input", function () {
+        ROUND_TO = Math.max(1, Math.round(parseNum(roundInput.value, 5000)));
+        refreshAll();
+      });
+
+      addCatBtn.addEventListener("click", function () {
+        const name = newCatName.value.trim();
+        const fee = parseNum(newCatFee.value, NaN);
+        if (!name || isNaN(fee)) return;
+        CATEGORY_FEES[name] = fee;
+        newCatName.value = "";
+        newCatFee.value = "";
+        populateDropdowns();
+        catSelect.value = name;
+        renderCategoryEditor();
+        refreshAll();
+      });
+
+      [currSelect, priceInput, qtyInput, weightInput, shipSelect, catSelect].forEach(function (el) {
+        el.addEventListener("input", calculate);
+        el.addEventListener("change", calculate);
+      });
+
+      refreshRateBtn.addEventListener("click", function () {
+        loadRatesFromSheets(true);
+      });
+
+      resetCalcBtn.addEventListener("click", function () {
+        currSelect.value = "KRW";
+        priceInput.value = "15000";
+        qtyInput.value = "1";
+        weightInput.value = "100";
+        shipSelect.value = "Cargo";
+        catSelect.value = Object.keys(CATEGORY_FEES)[0] || "Photocard";
+        calculate();
+      });
+
+      copyEstBtn.addEventListener("click", function () {
+        const text = [
+          "Estimasi GO ByCimo",
+          "Item: " + catSelect.value + " (" + qtyInput.value + " pcs)",
+          "DP Fullpayment: " + dpOut.textContent,
+          "Estimasi Total INA: " + totalOut.textContent + " (" + totalSubOut.textContent + ")"
+        ].join("\n");
+
+        const orig = copyEstBtn.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyEstBtn.textContent = "Tersalin";
+            copyEstBtn.classList.add("copied");
+            setTimeout(function () {
+              copyEstBtn.textContent = orig;
+              copyEstBtn.classList.remove("copied");
+            }, 1500);
+          }).catch(function () {});
+        }
+      });
+
+      copySheetsBtn.addEventListener("click", function () {
+        const orig = copySheetsBtn.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sheetsOutputBox.value).then(function () {
+            copySheetsBtn.textContent = "Tersalin ke Clipboard";
+            copySheetsBtn.classList.add("copied");
+            setTimeout(function () {
+              copySheetsBtn.textContent = orig;
+              copySheetsBtn.classList.remove("copied");
+            }, 1500);
+          }).catch(function () {});
+        }
+      });
+
+      syncAdminInputsFromState();
+      populateDropdowns();
+      renderCategoryEditor();
+      refreshAll();
+      loadRatesFromSheets(false);
+    })();
+  </script>
+</body>
+</html>
