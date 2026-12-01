@@ -799,12 +799,12 @@
         notDone: "Status: Not Done",
         all: "Status: All",
         done: "Status: Done",
-        welcome: 'Masukkan <b>Nama</b> dan <b>Email</b> pembeli, atau ketik <b>Tgl arrived</b> (contoh: <code>15 nov</code>) lalu tekan <b>Cek Order</b>.',
-        missingQuery: "Masukkan Nama & Email pembeli, atau isi Tgl arrived terlebih dahulu.",
+        welcome: 'Masukkan <b>Nama</b> atau <b>Email</b> pembeli, atau ketik <b>Tgl arrived</b> (contoh: <code>15 nov</code>) lalu tekan <b>Cek Order</b>.',
+        missingQuery: "Masukkan Nama atau Email pembeli, atau isi Tgl arrived terlebih dahulu.",
         missingApi: "URL Google Apps Script (<code>API_URL</code>) belum diisi pada file <code>index.html</code>.",
         fetchErr: "Gagal mengambil data dari Google Sheets. Pastikan Web App sudah di-deploy dengan akses <b>Anyone</b> dan pakai URL berakhiran <b>/exec</b>.",
         notFound: "Data order tidak ditemukan untuk pencarian atau filter tersebut.",
-        showing: (a, b, q) => `Menampilkan ${a} dari ${b} order untuk ${q}`,
+        showing: (a, b, q) => `Menampilkan ${a} dari ${b} order untuk${q}`,
         sumDueAll: "Total Sisa Pelunasan (Semua Status)",
         sumDueArrivedOnly: (amt) => `Khusus ARRIVED INA: ${amt}`,
         sumTotal: "Total Nominal",
@@ -832,48 +832,9 @@
           "Jangan lupa untuk klik konfirm pc ke ADMIN WA TOMBOL HIJAU apabila sudah melakukan pembayaran manual ke BCA/SEABANK/QRIS, kirim format wa otomatisnya~",
           "Sertakan bukti transfer saat konfirmasi ke WA"
         ],
-        confirmWa: (amt) => `Konfirmasi Pelunasan ke Admin (${amt})`,
-        thName: "NAMA",
-        thBatch: "BATCH",
-        thItem: "ITEM",
-        thQty: "QTY",
-        thStatus: "STATUS",
-        thTotal: "TOTAL",
-        thPaid: "DP",
-        thDue: "PELUNASAN",
-        thCo: "DONE CO",
-        thProof: "BUKTI TF",
-        proofNote: "Sertakan bukti transfer"
-      },
-      en: {
-        namePlaceholder: "Buyer name...",
-        emailPlaceholder: "Buyer email...",
-        arrivedPlaceholder: "Arrived date (e.g. 15 nov)...",
-        check: "Check Order",
-        loading: "Searching...",
-        admin: "Ask Admin",
-        notDone: "Status: Not Done",
-        all: "Status: All",
-        done: "Status: Done",
-        welcome: 'Enter buyer <b>Name</b> and <b>Email</b>, or type <b>Arrived date</b> (e.g. <code>15 nov</code>) and tap <b>Check Order</b>.',
-        missingQuery: "Please enter buyer Name & Email, or fill Arrived date first.",
-        missingApi: "Google Apps Script URL (<code>API_URL</code>) is not set in <code>index.html</code>.",
-        fetchErr: "Failed to load data from Google Sheets. Make sure Web App is deployed as <b>Anyone</b> and uses the <b>/exec</b> URL.",
-        notFound: "No orders found for this search or filter.",
-        showing: (a, b, q) => `Showing ${a} of ${b} orders for ${q}`,
+        confirmWa: (amt) => `Konfirmasi Pelunasan ke Admin (${amt})`, thName: "NAMA", thBatch: "BATCH", thItem: "ITEM", thQty: "QTY", thStatus: "STATUS", thTotal: "TOTAL", thPaid: "DP", thDue: "PELUNASAN", thCo: "DONE CO", thProof: "BUKTI TF", proofNote: "Sertakan bukti transfer" }, en: { namePlaceholder: "Buyer name...", emailPlaceholder: "Buyer email...", arrivedPlaceholder: "Arrived date (e.g. 15 nov)...", check: "Check Order", loading: "Searching...", admin: "Ask Admin", notDone: "Status: Not Done", all: "Status: All", done: "Status: Done", welcome: 'Enter buyer <b>Name</b> or <b>Email</b>, or type <b>Arrived date</b> (e.g. <code>15 nov</code>) and tap <b>Check Order</b>.', missingQuery: "Please enter buyer Name or Email, or fill Arrived date first.", missingApi: "Google Apps Script URL (<code>API_URL</code>) is not set in <code>index.html</code>.", fetchErr: "Failed to load data from Google Sheets. Make sure Web App is deployed as <b>Anyone</b> and uses the <b>/exec</b> URL.", notFound: "No orders found for this search or filter.", showing: (a, b, q) => `Showing ${a} of ${b} orders for${q}`,
         sumDueAll: "Total Remaining Balance (All Status)",
-        sumDueArrivedOnly: (amt) => `ARRIVED INA Only: ${amt}`,
-        sumTotal: "Total Amount",
-        payArrivedLabel: "Payment Due (ARRIVED INA Only)",
-        scrollHint: "Scroll table right to see Total, DP, Balance, DONE CO, and Proof →",
-        coTitle: "🛒 Shopee Checkout Info (ARRIVED INA)",
-        coLinkLabel: "Shopee Link (Single CO)",
-        coVarLabel: "CO Variation",
-        openLink: "Open Link",
-        copyLink: "Copy Link",
-        priceInfoTitle: "⚖️ PO Price & Estimated Weight Info",
-        priceInfoDesc: "Harga PO merupakan harga estimasi (est) berdasarkan perkiraan berat dan belum bersifat final. Jika berat barang atau tax mengalami kenaikan, harga akan menyesuaikan saat pelunasan.",
-        payTitle: `≡ ${BRAND_NAME} Payment Account Info`,
+        sumDueArrivedOnly: (amt) => `ARRIVED INA Only: ${amt}`, sumTotal: "Total Amount", payArrivedLabel: "Payment Due (ARRIVED INA Only)", scrollHint: "Scroll table right to see Total, DP, Balance, DONE CO, and Proof →", coTitle: "🛒 Shopee Checkout Info (ARRIVED INA)", coLinkLabel: "Shopee Link (Single CO)", coVarLabel: "CO Variation", openLink: "Open Link", copyLink: "Copy Link", priceInfoTitle: "⚖️ PO Price & Estimated Weight Info", priceInfoDesc: "Harga PO merupakan harga estimasi (est) berdasarkan perkiraan berat dan belum bersifat final. Jika berat barang atau tax mengalami kenaikan, harga akan menyesuaikan saat pelunasan.", payTitle: `≡ ${BRAND_NAME} Payment Account Info`,
         qrisNote: "QRIS > Rp 100.000 requires +0.3%",
         qrisLabel: "BARCODE QRIS",
         qrisFeeBold: "QRIS tambah 0.3% apabila nominal diatas 100k",
@@ -1191,7 +1152,7 @@
       const arrivedQ = document.getElementById("arrivedInput").value.trim();
       const area = document.getElementById("contentArea");
 
-      if ((!nameQ || !emailQ) && !arrivedQ) {
+      if (!nameQ && !emailQ && !arrivedQ) {
         area.innerHTML = `<div class="state-box">${t.missingQuery}</div>`;
         return;
       }
@@ -1205,15 +1166,7 @@
       isSearching = true;
       btn.disabled = true;
       btn.textContent = t.loading;
-      area.innerHTML = `<div class="state-box">${t.loading}</div>`;
-
-      try {
-        ordersData = await fetchAllRows(nameQ, emailQ, arrivedQ);
-        const parts = [];
-        if (nameQ && emailQ) parts.push(`${nameQ} (${emailQ})`);
-        else if (nameQ) parts.push(nameQ);
-        else if (emailQ) parts.push(emailQ);
-        if (arrivedQ) parts.push(`Arrived: ${arrivedQ}`);
+      area.innerHTML = `<div class="state-box">${t.loading}</div>`;  try { ordersData = await fetchAllRows(nameQ, emailQ, arrivedQ); const parts = []; if (nameQ && emailQ) parts.push(`${nameQ} (${emailQ})`); else if (nameQ) parts.push(nameQ); else if (emailQ) parts.push(emailQ); if (arrivedQ) parts.push(`Arrived: ${arrivedQ}`);
         lastQueryLabel = parts.join(" • ");
         renderOrders();
       } catch (err) {
@@ -1297,168 +1250,4 @@
             <td class="col-qty">${qty}</td>
             <td><span class="badge ${statusBadgeClass(statusRaw)}">${status}</span></td>
             <td class="num">${formatIDR(totalVal)}</td>
-            <td class="num">${formatIDR(paidVal)}</td>
-            <td class="num ${dueClass}">${formatIDR(dueVal)}</td>
-            <td class="col-co"><span class="badge ${coNorm.cls}">${escapeHtml(coNorm.label)}</span></td>
-            <td class="col-proof">${escapeHtml(t.proofNote)}</td>
-          </tr>
-        `;
-      }).join("");
-
-      const coBoxHtml = (coLink || coVar) ? `
-        <div class="co-box">
-          <div class="co-title">${t.coTitle}</div>
-          ${coLink ? `
-            <div class="co-row">
-              <div>
-                <div class="co-label">${t.coLinkLabel}</div>
-                <div class="co-val">${escapeHtml(coLink)}</div>
-              </div>
-              <div class="co-actions">
-                <a class="co-link-btn" href="${escapeAttr(coLink)}" target="_blank" rel="noopener">${t.openLink}</a>
-                <button type="button" class="copy-btn" onclick="copyText('${escapeAttr(coLink)}', this, '${escapeAttr(t.copyLink)}')">${t.copyLink}</button>
-              </div>
-            </div>
-          ` : ""}
-          ${coVar ? `
-            <div class="co-row">
-              <div>
-                <div class="co-label">${t.coVarLabel}</div>
-                <div class="co-val">${escapeHtml(coVar)}</div>
-              </div>
-              <div class="co-actions">
-                <button type="button" class="copy-btn" onclick="copyText('${escapeAttr(coVar)}', this, '${escapeAttr(t.copy)}')">${t.copy}</button>
-              </div>
-            </div>
-          ` : ""}
-        </div>
-      ` : "";
-
-      const waConfirmAmount = totalDueArrived > 0 ? totalDueArrived : totalDueAll;
-      const waConfirmFormatted = formatIDR(waConfirmAmount);
-      const waText = [
-        `Halo min ${BRAND_NAME}, aku mau konfirmasi pelunasan`,
-        `Nama: ${buyerNameDisplay || lastQueryLabel}`,
-        `Nominal Pelunasan (ARRIVED INA): ${formatIDR(totalDueArrived)}`,
-        `Total Sisa (Semua Status): ${formatIDR(totalDueAll)}`,
-        coVar ? `Variasi CO: ${coVar}` : "",
-        `Catatan: ${t.proofNote}`
-      ].filter(Boolean).join("\n");
-      const waConfirmUrl = `https://wa.me/${CONFIRM_WA}?text=${encodeURIComponent(waText)}`;
-
-      const qrisImgSrc = sanitizeImageUrl(QRIS_IMAGE_URL);
-      const qrisBoxHtml = qrisImgSrc ? `
-        <div class="qris-box">
-          <div class="qris-info">
-            <div class="qris-header-line">
-              <span class="qris-label">${t.qrisLabel}</span>
-              <span class="qris-fee-bold">— ${escapeHtml(t.qrisFeeBold)}</span>
-            </div>
-            <div class="qris-desc">${t.qrisDesc}</div>
-          </div>
-          <div class="qris-thumb-wrap">
-            <img class="qris-thumb" src="${escapeAttr(qrisImgSrc)}" alt="QRIS" onclick="openQrisModal()" />
-            <button type="button" class="copy-btn" onclick="openQrisModal()">${t.qrisZoom}</button>
-          </div>
-        </div>
-      ` : "";
-
-      const tncHtml = `
-        <div class="tnc-box">
-          <div class="tnc-title">${t.tncTitle}</div>
-          <ol class="tnc-list">
-            ${t.tncItems.map(li => `<li>${escapeHtml(li)}</li>`).join("")}
-          </ol>
-        </div>
-      `;
-
-      const priceInfoHtml = `
-        <div class="price-info-box">
-          <div class="price-info-title">${t.priceInfoTitle}</div>
-          <div class="price-info-desc">${t.priceInfoDesc}</div>
-        </div>
-      `;
-
-      area.innerHTML = `
-        <div class="meta-line">${t.showing(filtered.length, ordersData.length, escapeHtml(lastQueryLabel))}</div>
-
-        <div class="summary-grid">
-          <div class="summary-card">
-            <span>${t.sumDueAll}</span>
-            <strong class="${totalDueAll > 0 ? "neg" : "done-ok"}">${formatIDR(totalDueAll)}</strong>
-            <span class="summary-sub">${t.sumDueArrivedOnly(formatIDR(totalDueArrived))}</span>
-          </div>
-          <div class="summary-card">
-            <span>${t.sumTotal}</span>
-            <strong>${formatIDR(totalNominal)}</strong>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>${t.thName}</th>
-                <th>${t.thBatch}</th>
-                <th>${t.thItem}</th>
-                <th>${t.thQty}</th>
-                <th>${t.thStatus}</th>
-                <th class="num">${t.thTotal}</th>
-                <th class="num">${t.thPaid}</th>
-                <th class="num">${t.thDue}</th>
-                <th>${t.thCo}</th>
-                <th>${t.thProof}</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-        <div class="scroll-hint">${t.scrollHint}</div>
-
-        ${coBoxHtml}
-        ${priceInfoHtml}
-
-        <div class="payment-card">
-          <div class="payment-head">
-            <span class="payment-title">${t.payTitle}</span>
-            <span class="qris-note">${t.qrisNote}</span>
-          </div>
-
-          <div class="payment-due-banner">
-            <span>${t.payArrivedLabel}</span>
-            <strong>${formatIDR(totalDueArrived)}</strong>
-          </div>
-
-          <div class="bank-grid">
-            <div class="bank-box">
-              <div>
-                <div class="bank-name">${escapeHtml(PAYMENT_INFO.bca.label)}</div>
-                <div class="bank-acc">${escapeHtml(PAYMENT_INFO.bca.account)}</div>
-                <div class="bank-holder">${escapeHtml(PAYMENT_INFO.bca.holder)}</div>
-              </div>
-              <button type="button" class="copy-btn" onclick="copyText('${escapeAttr(PAYMENT_INFO.bca.account)}', this, '${escapeAttr(t.copy)}')">${t.copy}</button>
-            </div>
-
-            <div class="bank-box">
-              <div>
-                <div class="bank-name">${escapeHtml(PAYMENT_INFO.seabank.label)}</div>
-                <div class="bank-acc">${escapeHtml(PAYMENT_INFO.seabank.account)}</div>
-                <div class="bank-holder">${escapeHtml(PAYMENT_INFO.seabank.holder)}</div>
-              </div>
-              <button type="button" class="copy-btn" onclick="copyText('${escapeAttr(PAYMENT_INFO.seabank.account)}', this, '${escapeAttr(t.copy)}')">${t.copy}</button>
-            </div>
-          </div>
-
-          ${qrisBoxHtml}
-          ${tncHtml}
-
-          <a class="confirm-wa-btn" href="${escapeAttr(waConfirmUrl)}" target="_blank" rel="noopener">
-            <span>&#128172;</span>
-            <span>${escapeHtml(t.confirmWa(waConfirmFormatted))}</span>
-          </a>
-        </div>
-      `;
-    }
-  </script>
-</body>
-</html>
+            <td class="num">${formatIDR(paid
