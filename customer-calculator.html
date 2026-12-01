@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Estimasi Jastip GO - ByCimo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F8FD;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --blue-soft: #DCEAFE;
+      --blue-accent: #2563EB;
+      --blue-dark: #1E3A8A;
+      --blue-border: #BFDBFE;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 56px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 248, 253, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-border);
+    }
+
+    .ig-pill {
+      background: var(--surface);
+      color: var(--blue-dark);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-border);
+      text-decoration: none;
+    }
+
+    .btn-ghost {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #CBD5E1;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 16px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.05);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .field small {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--blue-accent);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .res-box {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .res-box.dp-box {
+      background: var(--green-soft);
+      border-color: #86EFAC;
+    }
+
+    .res-box.total-box {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+    }
+
+    .res-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .res-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .res-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 540px) {
+      .action-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-primary {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--blue-dark);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary.copied {
+      background: var(--green);
+    }
+
+    .btn-wa {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--green);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .note-badge {
+      display: inline-block;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .disclaimer {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-pill">Kalkulator Estimasi GO - ByCimo</div>
+      <a class="ig-pill" href="https://instagram.com/bycimo" target="_blank" rel="noopener">@bycimo</a>
+    </div>
+    <button class="btn-ghost" id="resetBtn" type="button">Reset</button>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="card-title">Hitung Estimasi Bersih INA</div>
+      <div class="card-sub">Masukkan detail barang, pilih negara/mata uang, kategori, dan metode pengiriman untuk melihat estimasi harga bersih di Indonesia.</div>
+
+      <div class="grid-3" style="margin-bottom: 10px;">
+        <div class="field">
+          <label for="itemName">Nama Barang (Opsional)</label>
+          <input type="text" id="itemName" placeholder="Contoh: Photocard / Album" />
+        </div>
+        <div class="field">
+          <label for="currencySelect">Negara / Mata Uang</label>
+          <select id="currencySelect"></select>
+        </div>
+        <div class="field">
+          <label for="priceForeign">Harga Asal Barang</label>
+          <input type="text" id="priceForeign" inputmode="decimal" value="18000" />
+          <small>Sesuai mata uang yang dipilih</small>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="weightGram">Estimasi Berat / Pcs (Gram)</label>
+          <input type="text" id="weightGram" inputmode="decimal" value="350" />
+          <small>Contoh: 350 gram</small>
+        </div>
+        <div class="field">
+          <label for="qtyInput">Qty</label>
+          <input type="text" id="qtyInput" inputmode="numeric" value="1" />
+          <small>Jumlah pcs</small>
+        </div>
+        <div class="field">
+          <label for="methodSelect">Pengiriman</label>
+          <select id="methodSelect">
+            <option value="EMS">EMS</option>
+            <option value="Cargo">Cargo</option>
+          </select>
+          <small>Jalur pengiriman ke INA</small>
+        </div>
+      </div>
+
+      <div style="margin-top: 10px;" class="grid-2">
+        <div class="field">
+          <label for="categorySelect">Kategori Barang</label>
+          <select id="categorySelect"></select>
+          <small>Menentukan tarif jastip kategori</small>
+        </div>
+        <div class="field">
+          <label for="dpMultiplyQty" style="flex-direction: row; align-items: center; gap: 6px; margin-top: 18px; cursor: pointer;">
+            <input type="checkbox" id="dpMultiplyQty" style="width: auto;" />
+            <span>Hitung DP untuk seluruh Qty (&times; Qty)</span>
+          </label>
+          <small>Default: DP per pcs</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="note-badge">Estimasi Harga Bersih INA</div>
+      <div class="result-grid">
+        <div class="res-box dp-box">
+          <div class="res-label">Estimasi DP Awal</div>
+          <div class="res-val" id="outDp">Rp 0</div>
+          <div class="res-sub" id="outDpSub">Berdasarkan harga asal &amp; kurs aktif</div>
+        </div>
+        <div class="res-box total-box">
+          <div class="res-label">Estimasi Bersih INA (Total)</div>
+          <div class="res-val" id="outTotal">Rp 0</div>
+          <div class="res-sub" id="outPerPcsSub">Rp 0 / pcs</div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-primary" id="copyBtn" type="button">Salin Estimasi</button>
+        <a class="btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">Kirim ke WhatsApp Admin</a>
+      </div>
+
+      <p class="disclaimer">
+        Catatan: Angka yang tampil merupakan estimasi bersih di Indonesia (sudah termasuk estimasi ongkir internasional &amp; fee jastip). Nominal akhir dapat menyesuaikan berat timbang aktual atau kurs saat transaksi.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // PUSAT UPDATE RATE & TARIF ADMIN BYCIMO (EDIT DI SINI SAJA)
+      // =========================================================================
+      const ADMIN_WA = "6285810117201";
+
+      // Kurs harian per mata uang ke IDR (bisa pakai koma atau titik)
+      const CURRENCY_RATES = {
+        KRW: 14.1,
+        JPY: 112,
+        CNY: 2280,
+        USD: 16300,
+        SGD: 12200,
+        THB: 485,
+        TWD: 515,
+        MYR: 3750,
+        HKD: 2100,
+        EUR: 17500,
+        GBP: 20600,
+        AUD: 10600
+      };
+
+      const CURRENCY_LABELS = {
+        KRW: "Korea Selatan (KRW)",
+        JPY: "Jepang (JPY)",
+        CNY: "China (CNY)",
+        USD: "Amerika Serikat (USD)",
+        SGD: "Singapura (SGD)",
+        THB: "Thailand (THB)",
+        TWD: "Taiwan (TWD)",
+        MYR: "Malaysia (MYR)",
+        HKD: "Hong Kong (HKD)",
+        EUR: "Eropa (EUR)",
+        GBP: "Inggris (GBP)",
+        AUD: "Australia (AUD)"
+      };
+
+      // Rate pengiriman per Kg (1.000 gram) ke Indonesia
+      const SHIPPING_RATES_PER_KG = {
+        EMS: 260000,
+        Cargo: 300000
+      };
+
+      // Tarif fee jastip per kategori (Rp / pcs)
+      const CATEGORY_FEES = {
+        "Photocard": 10000,
+        "Album": 15000,
+        "Merch": 20000,
+        "Skincare": 20000,
+        "Baju": 25000,
+        "Tas": 35000,
+        "Sepatu": 45000
+      };
+
+      // Pajak tambahan opsional (%) & pembulatan ke kelipatan Rp
+      const TAX_PERCENT = 0;
+      const ROUND_TO = 1000;
+      const DP_MULTIPLY_QTY_DEFAULT = false;
+      // =========================================================================
+
+      const itemNameEl = document.getElementById("itemName");
+      const currencyEl = document.getElementById("currencySelect");
+      const priceEl = document.getElementById("priceForeign");
+      const weightEl = document.getElementById("weightGram");
+      const qtyEl = document.getElementById("qtyInput");
+      const methodEl = document.getElementById("methodSelect");
+      const categoryEl = document.getElementById("categorySelect");
+      const dpQtyEl = document.getElementById("dpMultiplyQty");
+
+      const outDpEl = document.getElementById("outDp");
+      const outDpSubEl = document.getElementById("outDpSub");
+      const outTotalEl = document.getElementById("outTotal");
+      const outPerPcsSubEl = document.getElementById("outPerPcsSub");
+      const copyBtn = document.getElementById("copyBtn");
+      const waBtn = document.getElementById("waBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      Object.keys(CURRENCY_RATES).forEach(function (code) {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = CURRENCY_LABELS[code] || code;
+        currencyEl.appendChild(opt);
+      });
+
+      Object.keys(CATEGORY_FEES).forEach(function (cat) {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        categoryEl.appendChild(opt);
+      });
+
+      dpQtyEl.checked = DP_MULTIPLY_QTY_DEFAULT;
+
+      function parseNum(val) {
+        if (typeof val === "number") return isNaN(val) ? 0 : val;
+        if (!val) return 0;
+        const n = parseFloat(String(val).trim().replace(",", "."));
+        return isNaN(n) || n < 0 ? 0 : n;
+      }
+
+      function fmtRp(n) {
+        return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+      }
+
+      function calculate() {
+        const curr = currencyEl.value || "KRW";
+        const rate = parseNum(CURRENCY_RATES[curr] || 0);
+        const priceForeign = parseNum(priceEl.value);
+        const weightGram = parseNum(weightEl.value);
+        const qty = Math.max(1, Math.round(parseNum(qtyEl.value) || 1));
+        const method = methodEl.value === "Cargo" ? "Cargo" : "EMS";
+        const ratePerKg = parseNum(SHIPPING_RATES_PER_KG[method] || 0);
+        const cat = categoryEl.value;
+        const feePerPcs = parseNum(CATEGORY_FEES[cat] || 0);
+        const taxPct = parseNum(TAX_PERCENT);
+        const roundStep = Math.max(1, Math.round(parseNum(ROUND_TO) || 1));
+
+        // Komponen dihitung internal agar customer hanya melihat estimasi bersih INA & DP
+        const baseIdrPerPcs = priceForeign * rate;
+        const shipPerPcs = (weightGram / 1000) * ratePerKg;
+        const taxPerPcs = baseIdrPerPcs * (taxPct / 100);
+        const rawCleanPerPcs = baseIdrPerPcs + shipPerPcs + taxPerPcs + feePerPcs;
+        const cleanPerPcs = Math.ceil(rawCleanPerPcs / roundStep) * roundStep;
+        const cleanTotal = cleanPerPcs * qty;
+
+        const dpMultiplyQty = dpQtyEl.checked;
+        const dpAmount = Math.ceil((dpMultiplyQty ? baseIdrPerPcs * qty : baseIdrPerPcs) / roundStep) * roundStep;
+
+        outDpEl.textContent = fmtRp(dpAmount);
+        outDpSubEl.textContent = dpMultiplyQty ? "Estimasi DP untuk " + qty + " pcs" : "Estimasi DP per pcs";
+        outTotalEl.textContent = fmtRp(cleanTotal);
+        outPerPcsSubEl.textContent = fmtRp(cleanPerPcs) + " / pcs (" + qty + " pcs)";
+
+        const nameText = (itemNameEl.value || "").trim() || "Barang GO";
+        const summary = [
+          "Estimasi GO - @bycimo",
+          "Barang: " + nameText + " (" + qty + " pcs)",
+          "Negara/Kurs: " + curr + " | Pengiriman: " + method + " | Kategori: " + cat,
+          "Estimasi DP: " + fmtRp(dpAmount),
+          "Estimasi Bersih INA: " + fmtRp(cleanTotal) + " (" + fmtRp(cleanPerPcs) + "/pcs)"
+        ].join("\n");
+
+        waBtn.href = "https://wa.me/" + ADMIN_WA + "?text=" + encodeURIComponent("Halo min ByCimo, aku mau tanya/order GO dengan estimasi ini:\n\n" + summary);
+        return summary;
+      }
+
+      [itemNameEl, currencyEl, priceEl, weightEl, qtyEl, methodEl, categoryEl, dpQtyEl].forEach(function (el) {
+        el.addEventListener("input", calculate);
+        el.addEventListener("change", calculate);
+      });
+
+      copyBtn.addEventListener("click", function () {
+        const text = calculate();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            const orig = copyBtn.textContent;
+            copyBtn.textContent = "Estimasi Tersalin";
+            copyBtn.classList.add("copied");
+            setTimeout(function () {
+              copyBtn.textContent = orig;
+              copyBtn.classList.remove("copied");
+            }, 1500);
+          }).catch(function () {});
+        }
+      });
+
+      resetBtn.addEventListener("click", function () {
+        itemNameEl.value = "";
+        currencyEl.value = "KRW";
+        priceEl.value = "18000";
+        weightEl.value = "350";
+        qtyEl.value = "1";
+        methodEl.value = "EMS";
+        categoryEl.value = Object.keys(CATEGORY_FEES)[0] || "Photocard";
+        dpQtyEl.checked = DP_MULTIPLY_QTY_DEFAULT;
+        calculate();
+      });
+
+      calculate();
+    })();
+  </script>
+</body>
+</html>
