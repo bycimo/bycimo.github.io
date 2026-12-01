@@ -313,7 +313,7 @@
 
       <div class="rate-pill-bar">
         <span id="rateSourceInfo">Memuat rate terbaru...</span>
-        <span id="activeRateSummary">KRW: 14.1 • Cargo: Rp 300.000/kg</span>
+        <span id="activeRateSummary">Jalur: Cargo</span>
       </div>
 
       <div class="grid-3">
@@ -353,7 +353,7 @@
         <div class="res-box dp">
           <div class="res-label">Estimasi DP Awal (Harga Awal × Kurs)</div>
           <div class="res-val" id="dpOut">Rp 0</div>
-          <div class="res-sub" id="dpSubOut">Harga barang × kurs × qty</div>
+          <div class="res-sub" id="dpSubOut">Per pcs × total qty</div>
         </div>
         <div class="res-box total">
           <div class="res-label">Estimasi Total Bersih INA</div>
@@ -542,12 +542,12 @@
 
           populateDropdowns();
           if (updatedCount > 0) {
-            rateSourceInfo.innerHTML = "Rate tersinkron dari <strong>Google Sheets</strong>";
+            rateSourceInfo.innerHTML = "Tarif &amp; kategori tersinkron dari <strong>Google Sheets</strong>";
           } else {
-            rateSourceInfo.innerHTML = "Memakai rate default (pastikan sheet sudah <strong>Publish to web</strong> CSV)";
+            rateSourceInfo.innerHTML = "Memakai tarif default (pastikan sheet sudah <strong>Publish to web</strong> CSV)";
           }
         } catch (e) {
-          rateSourceInfo.innerHTML = "Memakai rate default (belum terhubung ke CSV sheet)";
+          rateSourceInfo.innerHTML = "Memakai tarif default (belum terhubung ke CSV sheet)";
         } finally {
           refreshRateBtn.textContent = "Update Rate";
           calculate();
@@ -575,12 +575,11 @@
         const dpAll = dpPerPcs * qty;
 
         dpOut.textContent = fmtRp(dpAll);
-        dpSubOut.textContent = fmtRp(dpPerPcs) + " / pcs × " + qty + " pcs (" + priceForeign + " × " + rate + ")";
+        dpSubOut.textContent = fmtRp(dpPerPcs) + " / pcs × " + qty + " pcs";
         totalOut.textContent = fmtRp(totalAll);
         totalSubOut.textContent = fmtRp(perPcs) + " / pcs × " + qty + " pcs";
 
-        activeRateSummary.textContent =
-          curr + ": " + rate + " • " + shipMethod + ": " + fmtRp(ratePerKg) + "/kg";
+        activeRateSummary.textContent = "Jalur: " + shipMethod + " • Kategori: " + cat;
       }
 
       [currSelect, priceInput, qtyInput, weightInput, shipSelect, catSelect].forEach(function (el) {
@@ -605,7 +604,7 @@
       copyEstBtn.addEventListener("click", function () {
         const text = [
           "Estimasi GO ByCimo",
-          "Item: " + catSelect.value + " (" + qtyInput.value + " pcs)",
+          "Item: " + catSelect.value + " (" + qtyInput.value + " pcs, jalur " + shipSelect.value + ")",
           "DP (Harga Awal x Kurs): " + dpOut.textContent,
           "Estimasi Total INA: " + totalOut.textContent + " (" + totalSubOut.textContent + ")"
         ].join("\n");
