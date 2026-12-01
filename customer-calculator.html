@@ -349,21 +349,11 @@
         </div>
       </div>
 
-      <div class="field">
-        <label for="dpPctSelect">Persentase DP Awal</label>
-        <select id="dpPctSelect">
-          <option value="0.5">DP 50%</option>
-          <option value="0.7" selected>DP 70%</option>
-          <option value="0.8">DP 80%</option>
-          <option value="1">Full Payment (100%)</option>
-        </select>
-      </div>
-
       <div class="result-grid">
         <div class="res-box dp">
-          <div class="res-label">Estimasi DP Awal</div>
+          <div class="res-label">Estimasi DP Awal (Harga Awal × Kurs)</div>
           <div class="res-val" id="dpOut">Rp 0</div>
-          <div class="res-sub" id="dpSubOut">Dari harga barang × kurs</div>
+          <div class="res-sub" id="dpSubOut">Harga barang × kurs × qty</div>
         </div>
         <div class="res-box total">
           <div class="res-label">Estimasi Total Bersih INA</div>
@@ -373,7 +363,7 @@
       </div>
 
       <div class="note-box">
-        • Estimasi DP dihitung dari <strong>(Harga Barang × Kurs) × Persentase DP</strong>.<br />
+        • Estimasi DP dihitung penuh dari <strong>Harga Barang × Kurs</strong> (per pcs × qty), dibulatkan per Rp 5.000.<br />
         • Harga PO merupakan harga estimasi (est) berdasarkan perkiraan berat dan belum bersifat final. Jika berat barang atau tax mengalami kenaikan, penyesuaian dilakukan saat pelunasan.
       </div>
 
@@ -418,7 +408,7 @@
         Sepatu: 45000
       };
 
-      let ROUND_TO = 1000;
+      let ROUND_TO = 5000;
 
       const CURRENCY_LABELS = {
         KRW: "Korea Selatan (KRW)",
@@ -441,7 +431,6 @@
       const weightInput = document.getElementById("weightInput");
       const shipSelect = document.getElementById("shipSelect");
       const catSelect = document.getElementById("catSelect");
-      const dpPctSelect = document.getElementById("dpPctSelect");
 
       const dpOut = document.getElementById("dpOut");
       const dpSubOut = document.getElementById("dpSubOut");
@@ -575,20 +564,18 @@
         const ratePerKg = parseNum(SHIPPING_RATES_PER_KG[shipMethod], 0);
         const cat = catSelect.value || Object.keys(CATEGORY_FEES)[0] || "Photocard";
         const feePerPcs = parseNum(CATEGORY_FEES[cat], 0);
-        const dpPct = parseNum(dpPctSelect.value, 0.7);
-        const step = Math.max(1, Math.round(parseNum(ROUND_TO, 1000)));
+        const step = Math.max(1, Math.round(parseNum(ROUND_TO, 5000)));
 
         const baseRpPerPcs = priceForeign * rate;
         const shipRpPerPcs = (weightGram / 1000) * ratePerKg;
         const perPcs = Math.ceil((baseRpPerPcs + shipRpPerPcs + feePerPcs) / step) * step;
         const totalAll = perPcs * qty;
 
-        // DP dihitung langsung dari (harga barang * kurs) * persentase DP
-        const dpPerPcs = Math.ceil((baseRpPerPcs * dpPct) / step) * step;
+        const dpPerPcs = Math.ceil(baseRpPerPcs / step) * step;
         const dpAll = dpPerPcs * qty;
 
         dpOut.textContent = fmtRp(dpAll);
-        dpSubOut.textContent = Math.round(dpPct * 100) + "% × (" + priceForeign + " × " + rate + ")";
+        dpSubOut.textContent = fmtRp(dpPerPcs) + " / pcs × " + qty + " pcs (" + priceForeign + " × " + rate + ")";
         totalOut.textContent = fmtRp(totalAll);
         totalSubOut.textContent = fmtRp(perPcs) + " / pcs × " + qty + " pcs";
 
@@ -596,7 +583,7 @@
           curr + ": " + rate + " • " + shipMethod + ": " + fmtRp(ratePerKg) + "/kg";
       }
 
-      [currSelect, priceInput, qtyInput, weightInput, shipSelect, catSelect, dpPctSelect].forEach(function (el) {
+      [currSelect, priceInput, qtyInput, weightInput, shipSelect, catSelect].forEach(function (el) {
         el.addEventListener("input", calculate);
         el.addEventListener("change", calculate);
       });
@@ -612,7 +599,6 @@
         weightInput.value = "100";
         shipSelect.value = "Cargo";
         catSelect.value = Object.keys(CATEGORY_FEES)[0] || "Photocard";
-        dpPctSelect.value = "0.7";
         calculate();
       });
 
@@ -620,7 +606,7 @@
         const text = [
           "Estimasi GO ByCimo",
           "Item: " + catSelect.value + " (" + qtyInput.value + " pcs)",
-          "DP Awal: " + dpOut.textContent,
+          "DP (Harga Awal x Kurs): " + dpOut.textContent,
           "Estimasi Total INA: " + totalOut.textContent + " (" + totalSubOut.textContent + ")"
         ].join("\n");
 
