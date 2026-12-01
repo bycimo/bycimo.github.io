@@ -155,12 +155,6 @@
       color: var(--ink);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -168,7 +162,7 @@
     }
 
     @media (max-width: 600px) {
-      .grid-2, .grid-3 {
+      .grid-3 {
         grid-template-columns: 1fr;
       }
     }
@@ -369,7 +363,7 @@
         <div class="res-box dp">
           <div class="res-label">Estimasi DP Awal</div>
           <div class="res-val" id="dpOut">Rp 0</div>
-          <div class="res-sub" id="dpSubOut">Berdasarkan persentase DP</div>
+          <div class="res-sub" id="dpSubOut">Dari harga barang × kurs</div>
         </div>
         <div class="res-box total">
           <div class="res-label">Estimasi Total Bersih INA</div>
@@ -379,8 +373,8 @@
       </div>
 
       <div class="note-box">
-        • Harga PO merupakan harga estimasi (est) berdasarkan perkiraan berat dan belum bersifat final.<br />
-        • Jika berat barang atau tax mengalami kenaikan, penyesuaian dilakukan saat pelunasan.
+        • Estimasi DP dihitung dari <strong>(Harga Barang × Kurs) × Persentase DP</strong>.<br />
+        • Harga PO merupakan harga estimasi (est) berdasarkan perkiraan berat dan belum bersifat final. Jika berat barang atau tax mengalami kenaikan, penyesuaian dilakukan saat pelunasan.
       </div>
 
       <div class="action-row">
@@ -479,7 +473,7 @@
           opt.textContent = cat;
           catSelect.appendChild(opt);
         });
-        catSelect.value = CATEGORY_FEES[prevCat] !== undefined ? prevCat : "Photocard";
+        catSelect.value = CATEGORY_FEES[prevCat] !== undefined ? prevCat : (Object.keys(CATEGORY_FEES)[0] || "Photocard");
       }
 
       function parseNum(val, fallback) {
@@ -512,6 +506,13 @@
         return result;
       }
 
+      function matchKeyIgnoreCase(obj, key) {
+        const target = String(key || "").trim().toLowerCase();
+        return Object.keys(obj).find(function (k) {
+          return k.toLowerCase() === target;
+        });
+      }
+
       async function loadRatesFromSheets(isManual) {
         if (isManual) {
           refreshRateBtn.textContent = "Memuat...";
@@ -527,21 +528,25 @@
 
           for (let i = 1; i < lines.length; i++) {
             const cols = parseCsvLine(lines[i]);
-            const key = (cols[0] || "").trim();
+            const rawKey = (cols[0] || "").trim();
             const numVal = parseFloat(String(cols[1] || "").replace(",", ".").trim());
-            if (!key || isNaN(numVal)) continue;
+            if (!rawKey || isNaN(numVal)) continue;
 
-            if (Object.prototype.hasOwnProperty.call(CURRENCY_RATES, key)) {
-              CURRENCY_RATES[key] = numVal;
+            const currKey = matchKeyIgnoreCase(CURRENCY_RATES, rawKey);
+            const shipKey = matchKeyIgnoreCase(SHIPPING_RATES_PER_KG, rawKey);
+
+            if (currKey) {
+              CURRENCY_RATES[currKey] = numVal;
               updatedCount++;
-            } else if (Object.prototype.hasOwnProperty.call(SHIPPING_RATES_PER_KG, key)) {
-              SHIPPING_RATES_PER_KG[key] = numVal;
+            } else if (shipKey) {
+              SHIPPING_RATES_PER_KG[shipKey] = numVal;
               updatedCount++;
-            } else if (Object.prototype.hasOwnProperty.call(CATEGORY_FEES, key)) {
-              CATEGORY_FEES[key] = numVal;
-              updatedCount++;
-            } else if (key.toLowerCase() === "round_to") {
+            } else if (rawKey.toLowerCase() === "round_to") {
               ROUND_TO = Math.max(1, Math.round(numVal));
+              updatedCount++;
+            } else {
+              const catKey = matchKeyIgnoreCase(CATEGORY_FEES, rawKey) || rawKey;
+              CATEGORY_FEES[catKey] = numVal;
               updatedCount++;
             }
           }
@@ -568,19 +573,22 @@
         const weightGram = parseNum(weightInput.value, 0);
         const shipMethod = shipSelect.value === "EMS" ? "EMS" : "Cargo";
         const ratePerKg = parseNum(SHIPPING_RATES_PER_KG[shipMethod], 0);
-        const cat = catSelect.value || "Photocard";
+        const cat = catSelect.value || Object.keys(CATEGORY_FEES)[0] || "Photocard";
         const feePerPcs = parseNum(CATEGORY_FEES[cat], 0);
         const dpPct = parseNum(dpPctSelect.value, 0.7);
         const step = Math.max(1, Math.round(parseNum(ROUND_TO, 1000)));
 
-        const baseRp = priceForeign * rate;
-        const shipRp = (weightGram / 1000) * ratePerKg;
-        const perPcs = Math.ceil((baseRp + shipRp + feePerPcs) / step) * step;
+        const baseRpPerPcs = priceForeign * rate;
+        const shipRpPerPcs = (weightGram / 1000) * ratePerKg;
+        const perPcs = Math.ceil((baseRpPerPcs + shipRpPerPcs + feePerPcs) / step) * step;
         const totalAll = perPcs * qty;
-        const dpAll = Math.ceil((totalAll * dpPct) / step) * step;
+
+        // DP dihitung langsung dari (harga barang * kurs) * persentase DP
+        const dpPerPcs = Math.ceil((baseRpPerPcs * dpPct) / step) * step;
+        const dpAll = dpPerPcs * qty;
 
         dpOut.textContent = fmtRp(dpAll);
-        dpSubOut.textContent = Math.round(dpPct * 100) + "% dari estimasi total";
+        dpSubOut.textContent = Math.round(dpPct * 100) + "% × (" + priceForeign + " × " + rate + ")";
         totalOut.textContent = fmtRp(totalAll);
         totalSubOut.textContent = fmtRp(perPcs) + " / pcs × " + qty + " pcs";
 
@@ -603,7 +611,7 @@
         qtyInput.value = "1";
         weightInput.value = "100";
         shipSelect.value = "Cargo";
-        catSelect.value = "Photocard";
+        catSelect.value = Object.keys(CATEGORY_FEES)[0] || "Photocard";
         dpPctSelect.value = "0.7";
         calculate();
       });
