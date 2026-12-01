@@ -54,6 +54,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand-pill {
@@ -70,6 +71,24 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .calc-link-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border: 1px solid var(--blue-border);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .calc-link-btn:hover {
+      background: var(--blue-main);
+      color: #FFFFFF;
     }
 
     .lang-box {
@@ -695,11 +714,12 @@
   <header class="topbar">
     <a href="#" class="brand-pill" id="brandPill" onclick="resetView(event)">ByCimo</a>
     <div class="top-actions">
+      <a href="./customer-calculator.html" class="calc-link-btn">Kalkulator GO</a>
       <div class="lang-box">
         <button type="button" class="lang-btn" id="langEN" onclick="changeLang('en')">EN</button>
         <button type="button" class="lang-btn active" id="langID" onclick="changeLang('id')">ID</button>
       </div>
-      <button type="button" class="menu-btn" onclick="focusInput()" aria-label="Search">≡</button>
+      <button type="button" class="menu-btn" onclick="focusInput()" aria-label="Search">&#8801;</button>
     </div>
   </header>
 
@@ -708,7 +728,7 @@
       <input type="text" id="nameInput" placeholder="Nama pembeli..." autocomplete="off" />
       <input type="email" id="emailInput" placeholder="Email pembeli..." autocomplete="off" />
       <input type="text" id="arrivedInput" placeholder="Tgl arrived (cth: 15 nov)..." autocomplete="off" />
-      <button type="submit" class="btn-check" id="checkBtn" onclick="searchOrders()">Cek Order</button>
+      <button type="submit" class="btn-check" id="checkBtn">Cek Order</button>
     </form>
 
     <div class="toolbar">
@@ -720,10 +740,10 @@
 
       <div class="action-links">
         <a class="pill-btn" id="igBtn" href="https://www.instagram.com/bycimo/" target="_blank" rel="noopener">
-          <span>📸</span> <span>@bycimo</span>
+          <span>&#128248;</span> <span>@bycimo</span>
         </a>
         <a class="pill-btn" id="adminBtn" href="#" target="_blank" rel="noopener">
-          <span>💬</span> <span id="adminLabel">Ask Admin</span>
+          <span>&#128172;</span> <span id="adminLabel">Ask Admin</span>
         </a>
       </div>
     </div>
@@ -886,6 +906,20 @@
     document.getElementById("brandPill").textContent = BRAND_NAME;
     document.getElementById("igBtn").href = IG_URL;
     document.getElementById("adminBtn").href = `https://wa.me/${ASK_ADMIN_WA}?text=${encodeURIComponent("Halo min, mau tanya soal orderanku")}`;
+
+    function sanitizeImageUrl(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s) || /^\.\//i.test(s) || /^\/[^/]/.test(s)) return s;
+      return "";
+    }
+
+    function sanitizeHttpUrl(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return "";
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -1105,34 +1139,48 @@
         return rowContainsDateNeedle(row, aNeedle);
       }
 
-      const nameOk = !nNeedle || nameVal.includes(nNeedle);
-      const emailOk = !eNeedle || emailVal.includes(eNeedle);
-      const arrivedOk = !aNeedle || rowContainsDateNeedle(row, aNeedle);
+      if (nNeedle && eNeedle) {
+        const identityOk = nameVal.includes(nNeedle) && emailVal.includes(eNeedle);
+        return aNeedle ? (identityOk && rowContainsDateNeedle(row, aNeedle)) : identityOk;
+      }
 
-      return nameOk && emailOk && arrivedOk;
+      if (nNeedle && !eNeedle) {
+        const nameOk = nameVal.includes(nNeedle);
+        return aNeedle ? (nameOk && rowContainsDateNeedle(row, aNeedle)) : nameOk;
+      }
+
+      if (!nNeedle && eNeedle) {
+        const emailOk = emailVal.includes(eNeedle);
+        return aNeedle ? (emailOk && rowContainsDateNeedle(row, aNeedle)) : emailOk;
+      }
+
+      return false;
     }
 
-    function sanitizeExternalUrl(url) {
-      const raw = String(url || "").trim().replace(/\s+/g, "");
-      if (!raw) return "";
-      if (/^(javascript|data|vbscript|file):/i.test(raw)) return "";
-      if (/^https?:\/\//i.test(raw)) return raw;
-      if (/^\/\//.test(raw)) return "https:" + raw;
-      return "https://" + raw.replace(/^\/+/, "");
+    function extractRowsFromPayload(data) {
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.orders)) return data.orders;
+      if (data && Array.isArray(data.data)) return data.data;
+      if (data && Array.isArray(data.rows)) return data.rows;
+      if (data && data.result && Array.isArray(data.result)) return data.result;
+      return [];
     }
 
-    function sanitizeImageUrl(url) {
-      const raw = String(url || "").trim();
-      if (!raw) return "";
-      if (/^(javascript|data|vbscript):/i.test(raw)) return "";
-      return raw.replace(/ /g, "%20");
-    }
+    async function fetchAllRows(nameQ, emailQ, arrivedQ) {
+      const url = new URL(API_URL);
+      if (nameQ) url.searchParams.set("name", nameQ);
+      if (emailQ) url.searchParams.set("email", emailQ);
+      if (arrivedQ) url.searchParams.set("arrived", arrivedQ);
 
-    function renderNotFoundBox(t) {
-      const info = totalFetchedRows > 0
-        ? `<div class="debug-note">Total baris terbaca dari API: <b>${totalFetchedRows}</b> · Kolom: <code>${escapeHtml(sampleKeys || "-")}</code></div>`
-        : "";
-      return `<div class="state-box">${t.notFound}${info}</div>`;
+      const res = await fetch(url.toString(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (data && data.error) throw new Error(data.error);
+
+      const allRows = extractRowsFromPayload(data);
+      totalFetchedRows = allRows.length;
+      sampleKeys = allRows.length > 0 ? Object.keys(allRows[0]).join(", ") : "";
+      return allRows.filter(r => matchesQuery(r, nameQ, emailQ, arrivedQ));
     }
 
     async function searchOrders() {
@@ -1142,40 +1190,35 @@
       const emailQ = document.getElementById("emailInput").value.trim();
       const arrivedQ = document.getElementById("arrivedInput").value.trim();
       const area = document.getElementById("contentArea");
-      const btn = document.getElementById("checkBtn");
 
-      if (!nameQ && !emailQ && !arrivedQ) {
+      if ((!nameQ || !emailQ) && !arrivedQ) {
         area.innerHTML = `<div class="state-box">${t.missingQuery}</div>`;
         return;
       }
 
-      if (!API_URL || API_URL.includes("PASTE_URL_WEB_APP_KAMU_DI_SINI")) {
+      if (!API_URL || API_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE")) {
         area.innerHTML = `<div class="state-box">${t.missingApi}</div>`;
         return;
       }
 
+      const btn = document.getElementById("checkBtn");
       isSearching = true;
       btn.disabled = true;
       btn.textContent = t.loading;
+      area.innerHTML = `<div class="state-box">${t.loading}</div>`;
 
       try {
-        const res = await fetch(API_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error("Network response was not ok");
-        const data = await res.json();
-        const rows = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
-        totalFetchedRows = rows.length;
-        sampleKeys = rows[0] ? Object.keys(rows[0]).join(", ") : "";
-
+        ordersData = await fetchAllRows(nameQ, emailQ, arrivedQ);
         const parts = [];
-        if (nameQ) parts.push(`"${nameQ}"`);
-        if (emailQ) parts.push(`"${emailQ}"`);
-        if (arrivedQ) parts.push(`Tgl Arrived "${arrivedQ}"`);
-        lastQueryLabel = parts.join(" & ");
-
-        ordersData = rows.filter(r => matchesQuery(r, nameQ, emailQ, arrivedQ));
+        if (nameQ && emailQ) parts.push(`${nameQ} (${emailQ})`);
+        else if (nameQ) parts.push(nameQ);
+        else if (emailQ) parts.push(emailQ);
+        if (arrivedQ) parts.push(`Arrived: ${arrivedQ}`);
+        lastQueryLabel = parts.join(" • ");
         renderOrders();
       } catch (err) {
-        area.innerHTML = `<div class="state-box">${t.fetchErr}</div>`;
+        console.error(err);
+        area.innerHTML = `<div class="state-box">${t.fetchErr}<div class="debug-note">Detail: ${escapeHtml(err.message || err)}</div></div>`;
       } finally {
         isSearching = false;
         btn.disabled = false;
@@ -1195,128 +1238,126 @@
         return true;
       });
 
-      if (filtered.length === 0) {
-        area.innerHTML = renderNotFoundBox(t);
+      if (!filtered.length) {
+        const debugInfo = ordersData.length > 0
+          ? `<div class="debug-note">Ditemukan ${ordersData.length} baris untuk pencarian ini, tetapi 0 baris cocok dengan filter "${escapeHtml(filter)}".</div>`
+          : `<div class="debug-note">Total baris dari Sheets: ${totalFetchedRows}${sampleKeys ? ` | Kolom: ${escapeHtml(sampleKeys)}` : ""}</div>`;
+        area.innerHTML = `<div class="state-box">${t.notFound}${debugInfo}</div>`;
         return;
       }
 
+      let totalNominal = 0;
       let totalDueAll = 0;
-      let arrivedDueTotal = 0;
-      let totalAmt = 0;
-      let arrivedCount = 0;
-      let singleShopeeLink = "";
-      let singleVariasiCo = "";
-      const arrivedItemsSummary = [];
+      let totalDueArrived = 0;
+      let coLink = "";
+      let coVar = "";
+      let buyerNameDisplay = "";
 
       const rowsHtml = filtered.map(item => {
-        const nama = pickField(item, ["Nama Depan", "namaDepan", "nama", "name"], "-");
-        const batch = pickField(item, ["Batch", "batch"], "-");
-        const brg = pickField(item, ["Item", "item", "barang"], "-");
-        const qty = pickField(item, ["Jumlah (QTY)", "jumlahQty", "qty", "jumlah"], "-");
-        const status = pickField(item, ["Status", "status"], "-");
+        const rawName = String(pickField(item, ["Nama Depan", "namaDepan", "nama", "name"], "-")).trim();
+        if (!buyerNameDisplay && rawName && rawName !== "-") buyerNameDisplay = rawName;
+        const name = escapeHtml(rawName || "-");
+        const batch = escapeHtml(pickField(item, ["Batch", "batch"], "-"));
+        const itemDesc = escapeHtml(pickField(item, ["Item", "item", "barang", "produk"], "-"));
+        const qty = escapeHtml(pickField(item, ["Qty", "qty", "jumlah"], "1"));
+        const statusRaw = String(pickField(item, ["Status", "status"], "-")).trim();
+        const status = escapeHtml(statusRaw || "-");
+        const arrivedFlag = isArrivedIna(statusRaw);
+
+        const totalVal = parseNum(pickField(item, ["Total Harga", "totalHarga", "total", "Total"], 0));
+        const paidVal = parseNum(pickField(item, ["DP", "dp", "Sudah Bayar", "sudahBayar", "paid"], 0));
+        const dueRaw = pickField(item, ["Pelunasan", "pelunasan", "Sisa", "sisa", "due"], "");
+        const dueVal = dueRaw !== "" ? parseNum(dueRaw) : (totalVal - paidVal);
+
+        const coNorm = normalizeCoFlag(pickField(item, ["DONE CO", "doneCo", "done co", "Done CO"], ""));
         const done = isOrderDone(item);
-        const coRaw = pickField(item, ["DONE CO", "doneCo", "done_co", "Yes/No", "yes/no", "Yes No", "yesNo", "CO", "co", "Status CO", "statusCo", "Sudah CO", "sudahCo", "CO Shopee", "coShopee"], "");
-        const coBadge = normalizeCoFlag(coRaw);
-        const paid = parseNum(pickField(item, ["DP", "dp", "sudahBayar", "paid"], 0));
-        const total = parseNum(pickField(item, ["Total", "total"], 0));
-        const rawDue = pickField(item, ["Pelunasan", "pelunasan", "balance"], null);
-        const rawCalculatedDue = rawDue !== null ? parseNum(rawDue) : (total - paid);
-        const effectiveDue = done ? 0 : rawCalculatedDue;
 
-        totalAmt += total;
-        totalDueAll += effectiveDue;
-
-        if (isArrivedIna(status)) {
-          arrivedCount += 1;
-          if (!singleShopeeLink) {
-            singleShopeeLink = sanitizeExternalUrl(pickField(item, ["Link Shopee", "linkShopee", "link_shopee", "shopeeLink", "link"], ""));
-          }
-          if (!singleVariasiCo) {
-            singleVariasiCo = String(pickField(item, ["Variasi CO", "variasiCo", "variasi_co", "variasi", "variation"], "")).trim();
-          }
-          if (!done && effectiveDue > 0) {
-            arrivedDueTotal += effectiveDue;
-            arrivedItemsSummary.push(`- [${batch}] ${brg} (x${qty}) [DONE CO: ${coBadge.label}] -> Pelunasan: ${formatIDR(effectiveDue)}`);
-          }
+        if (!coLink) {
+          const rawLink = sanitizeHttpUrl(pickField(item, ["Link CO", "linkCo", "link co", "Link Shopee", "linkShopee", "link"], ""));
+          if (rawLink) coLink = rawLink;
+        }
+        if (!coVar) {
+          const rawVar = String(pickField(item, ["Variasi CO", "variasiCo", "variasi co", "Variasi", "variasi", "variation"], "")).trim();
+          if (rawVar) coVar = rawVar;
         }
 
-        const dueClass = effectiveDue < 0 ? "neg" : (effectiveDue === 0 ? "done-ok" : "");
-        const badgeCls = statusBadgeClass(status);
+        totalNominal += totalVal;
+        if (!done) {
+          totalDueAll += dueVal;
+          if (arrivedFlag) totalDueArrived += dueVal;
+        }
+
+        const dueClass = done ? "done-ok" : (dueVal > 0 ? "neg" : "");
 
         return `
           <tr>
-            <td class="col-name">${escapeHtml(nama)}</td>
-            <td class="col-batch">${escapeHtml(batch)}</td>
-            <td class="col-item">${escapeHtml(brg)}</td>
-            <td class="col-qty">${escapeHtml(qty)}</td>
-            <td><span class="badge ${badgeCls}">${escapeHtml(status)}</span></td>
-            <td class="num">${total === 0 ? "-" : formatIDR(total)}</td>
-            <td class="num">${formatIDR(paid)}</td>
-            <td class="num ${dueClass}">${formatIDR(effectiveDue)}</td>
-            <td class="col-co"><span class="badge ${coBadge.cls}">${escapeHtml(coBadge.label)}</span></td>
+            <td class="col-name">${name}</td>
+            <td class="col-batch">${batch}</td>
+            <td class="col-item">${itemDesc}</td>
+            <td class="col-qty">${qty}</td>
+            <td><span class="badge ${statusBadgeClass(statusRaw)}">${status}</span></td>
+            <td class="num">${formatIDR(totalVal)}</td>
+            <td class="num">${formatIDR(paidVal)}</td>
+            <td class="num ${dueClass}">${formatIDR(dueVal)}</td>
+            <td class="col-co"><span class="badge ${coNorm.cls}">${escapeHtml(coNorm.label)}</span></td>
             <td class="col-proof">${escapeHtml(t.proofNote)}</td>
           </tr>
         `;
       }).join("");
 
-      const formattedTotalDueAll = formatIDR(totalDueAll);
-      const formattedArrivedDue = formatIDR(arrivedDueTotal);
-      const buyerNameDisplay = pickField(filtered[0], ["Nama Depan", "namaDepan", "nama", "name"], lastQueryLabel);
-
-      const waMsgLines = [
-        `Halo min ${BRAND_NAME}, mau konfirmasi pelunasan order (khusus ARRIVED INA):`,
-        `Nama: ${buyerNameDisplay}`,
-        ...(arrivedItemsSummary.length > 0 ? arrivedItemsSummary : ["- Tidak ada item ARRIVED INA dengan sisa pelunasan"]),
-        `Total Pelunasan (ARRIVED INA): ${formattedArrivedDue}`
-      ];
-      const waHref = `https://wa.me/${CONFIRM_WA}?text=${encodeURIComponent(waMsgLines.join("\n"))}`;
-
-      const hasCoInfo = arrivedCount > 0 && (singleShopeeLink || singleVariasiCo);
-      const coBoxHtml = hasCoInfo ? `
+      const coBoxHtml = (coLink || coVar) ? `
         <div class="co-box">
           <div class="co-title">${t.coTitle}</div>
-          ${singleVariasiCo ? `
-            <div class="co-row">
-              <div>
-                <div class="co-label">${t.coVarLabel}</div>
-                <div class="co-val">${escapeHtml(singleVariasiCo)}</div>
-              </div>
-            </div>
-          ` : ""}
-          ${singleShopeeLink ? `
+          ${coLink ? `
             <div class="co-row">
               <div>
                 <div class="co-label">${t.coLinkLabel}</div>
-                <div class="co-val">${escapeHtml(singleShopeeLink)}</div>
+                <div class="co-val">${escapeHtml(coLink)}</div>
               </div>
               <div class="co-actions">
-                <a class="co-link-btn" href="${escapeHtml(singleShopeeLink)}" target="_blank" rel="noopener noreferrer">${t.openLink}</a>
-                <button type="button" class="copy-btn" onclick="copyText('${escapeAttr(singleShopeeLink)}', this, '${escapeAttr(t.copyLink)}')">${t.copyLink}</button>
+                <a class="co-link-btn" href="${escapeAttr(coLink)}" target="_blank" rel="noopener">${t.openLink}</a>
+                <button type="button" class="copy-btn" onclick="copyText('${escapeAttr(coLink)}', this, '${escapeAttr(t.copyLink)}')">${t.copyLink}</button>
+              </div>
+            </div>
+          ` : ""}
+          ${coVar ? `
+            <div class="co-row">
+              <div>
+                <div class="co-label">${t.coVarLabel}</div>
+                <div class="co-val">${escapeHtml(coVar)}</div>
+              </div>
+              <div class="co-actions">
+                <button type="button" class="copy-btn" onclick="copyText('${escapeAttr(coVar)}', this, '${escapeAttr(t.copy)}')">${t.copy}</button>
               </div>
             </div>
           ` : ""}
         </div>
       ` : "";
 
-      const priceInfoBoxHtml = `
-        <div class="price-info-box">
-          <div class="price-info-title">${t.priceInfoTitle}</div>
-          <div class="price-info-desc">${escapeHtml(t.priceInfoDesc)}</div>
-        </div>
-      `;
+      const waConfirmAmount = totalDueArrived > 0 ? totalDueArrived : totalDueAll;
+      const waConfirmFormatted = formatIDR(waConfirmAmount);
+      const waText = [
+        `Halo min ${BRAND_NAME}, aku mau konfirmasi pelunasan`,
+        `Nama: ${buyerNameDisplay || lastQueryLabel}`,
+        `Nominal Pelunasan (ARRIVED INA): ${formatIDR(totalDueArrived)}`,
+        `Total Sisa (Semua Status): ${formatIDR(totalDueAll)}`,
+        coVar ? `Variasi CO: ${coVar}` : "",
+        `Catatan: ${t.proofNote}`
+      ].filter(Boolean).join("\n");
+      const waConfirmUrl = `https://wa.me/${CONFIRM_WA}?text=${encodeURIComponent(waText)}`;
 
-      const cleanQrisUrl = sanitizeImageUrl(QRIS_IMAGE_URL);
-      const qrisBoxHtml = cleanQrisUrl ? `
+      const qrisImgSrc = sanitizeImageUrl(QRIS_IMAGE_URL);
+      const qrisBoxHtml = qrisImgSrc ? `
         <div class="qris-box">
           <div class="qris-info">
             <div class="qris-header-line">
               <span class="qris-label">${t.qrisLabel}</span>
-              <strong class="qris-fee-bold">${escapeHtml(t.qrisFeeBold)}</strong>
+              <span class="qris-fee-bold">— ${escapeHtml(t.qrisFeeBold)}</span>
             </div>
             <div class="qris-desc">${t.qrisDesc}</div>
           </div>
           <div class="qris-thumb-wrap">
-            <img class="qris-thumb" src="${escapeHtml(cleanQrisUrl)}" alt="QRIS ${escapeHtml(BRAND_NAME)}" onclick="openQrisModal()" />
+            <img class="qris-thumb" src="${escapeAttr(qrisImgSrc)}" alt="QRIS" onclick="openQrisModal()" />
             <button type="button" class="copy-btn" onclick="openQrisModal()">${t.qrisZoom}</button>
           </div>
         </div>
@@ -1325,25 +1366,34 @@
       const tncHtml = `
         <div class="tnc-box">
           <div class="tnc-title">${t.tncTitle}</div>
-          <ul class="tnc-list">
-            ${t.tncItems.map(line => `<li>${line}</li>`).join("")}
-          </ul>
+          <ol class="tnc-list">
+            ${t.tncItems.map(li => `<li>${escapeHtml(li)}</li>`).join("")}
+          </ol>
+        </div>
+      `;
+
+      const priceInfoHtml = `
+        <div class="price-info-box">
+          <div class="price-info-title">${t.priceInfoTitle}</div>
+          <div class="price-info-desc">${t.priceInfoDesc}</div>
         </div>
       `;
 
       area.innerHTML = `
         <div class="meta-line">${t.showing(filtered.length, ordersData.length, escapeHtml(lastQueryLabel))}</div>
+
         <div class="summary-grid">
           <div class="summary-card">
             <span>${t.sumDueAll}</span>
-            <strong class="${totalDueAll < 0 ? "neg" : (totalDueAll === 0 ? "done-ok" : "")}">${formattedTotalDueAll}</strong>
-            <span class="summary-sub">${t.sumDueArrivedOnly(formattedArrivedDue)}</span>
+            <strong class="${totalDueAll > 0 ? "neg" : "done-ok"}">${formatIDR(totalDueAll)}</strong>
+            <span class="summary-sub">${t.sumDueArrivedOnly(formatIDR(totalDueArrived))}</span>
           </div>
           <div class="summary-card">
             <span>${t.sumTotal}</span>
-            <strong>${formatIDR(totalAmt)}</strong>
+            <strong>${formatIDR(totalNominal)}</strong>
           </div>
         </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -1351,12 +1401,12 @@
                 <th>${t.thName}</th>
                 <th>${t.thBatch}</th>
                 <th>${t.thItem}</th>
-                <th style="text-align:center;">${t.thQty}</th>
+                <th>${t.thQty}</th>
                 <th>${t.thStatus}</th>
                 <th class="num">${t.thTotal}</th>
                 <th class="num">${t.thPaid}</th>
                 <th class="num">${t.thDue}</th>
-                <th style="text-align:center;">${t.thCo}</th>
+                <th>${t.thCo}</th>
                 <th>${t.thProof}</th>
               </tr>
             </thead>
@@ -1364,39 +1414,47 @@
           </table>
         </div>
         <div class="scroll-hint">${t.scrollHint}</div>
+
         ${coBoxHtml}
-        ${priceInfoBoxHtml}
+        ${priceInfoHtml}
+
         <div class="payment-card">
           <div class="payment-head">
-            <div class="payment-title">${t.payTitle}</div>
-            <div class="qris-note">${t.qrisNote}</div>
+            <span class="payment-title">${t.payTitle}</span>
+            <span class="qris-note">${t.qrisNote}</span>
           </div>
+
           <div class="payment-due-banner">
             <span>${t.payArrivedLabel}</span>
-            <strong class="${arrivedDueTotal < 0 ? "neg" : (arrivedDueTotal === 0 ? "done-ok" : "")}">${formattedArrivedDue}</strong>
+            <strong>${formatIDR(totalDueArrived)}</strong>
           </div>
+
           <div class="bank-grid">
             <div class="bank-box">
               <div>
-                <div class="bank-name">${PAYMENT_INFO.bca.label}</div>
-                <div class="bank-acc">${PAYMENT_INFO.bca.account}</div>
-                <div class="bank-holder">${PAYMENT_INFO.bca.holder}</div>
+                <div class="bank-name">${escapeHtml(PAYMENT_INFO.bca.label)}</div>
+                <div class="bank-acc">${escapeHtml(PAYMENT_INFO.bca.account)}</div>
+                <div class="bank-holder">${escapeHtml(PAYMENT_INFO.bca.holder)}</div>
               </div>
               <button type="button" class="copy-btn" onclick="copyText('${escapeAttr(PAYMENT_INFO.bca.account)}', this, '${escapeAttr(t.copy)}')">${t.copy}</button>
             </div>
+
             <div class="bank-box">
               <div>
-                <div class="bank-name">${PAYMENT_INFO.seabank.label}</div>
-                <div class="bank-acc">${PAYMENT_INFO.seabank.account}</div>
-                <div class="bank-holder">${PAYMENT_INFO.seabank.holder}</div>
+                <div class="bank-name">${escapeHtml(PAYMENT_INFO.seabank.label)}</div>
+                <div class="bank-acc">${escapeHtml(PAYMENT_INFO.seabank.account)}</div>
+                <div class="bank-holder">${escapeHtml(PAYMENT_INFO.seabank.holder)}</div>
               </div>
               <button type="button" class="copy-btn" onclick="copyText('${escapeAttr(PAYMENT_INFO.seabank.account)}', this, '${escapeAttr(t.copy)}')">${t.copy}</button>
             </div>
           </div>
+
           ${qrisBoxHtml}
           ${tncHtml}
-          <a class="confirm-wa-btn" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">
-            <span>💬</span> <span>${t.confirmWa(formattedArrivedDue)}</span>
+
+          <a class="confirm-wa-btn" href="${escapeAttr(waConfirmUrl)}" target="_blank" rel="noopener">
+            <span>&#128172;</span>
+            <span>${escapeHtml(t.confirmWa(waConfirmFormatted))}</span>
           </a>
         </div>
       `;
