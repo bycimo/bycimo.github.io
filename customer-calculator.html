@@ -602,11 +602,14 @@
       });
 
       copyEstBtn.addEventListener("click", function () {
+        const qty = Math.max(1, Math.round(parseNum(qtyInput.value, 1)));
+        const weightPerPcs = parseNum(weightInput.value, 0);
+        const totalWeightGram = weightPerPcs * qty;
+
         const text = [
-          "Estimasi GO ByCimo",
-          "Item: " + catSelect.value + " (" + qtyInput.value + " pcs, jalur " + shipSelect.value + ")",
-          "DP (Harga Awal x Kurs): " + dpOut.textContent,
-          "Estimasi Total INA: " + totalOut.textContent + " (" + totalSubOut.textContent + ")"
+          "Harga Barang: " + totalOut.textContent,
+          "DP: " + dpOut.textContent,
+          "Est berat: " + totalWeightGram.toLocaleString("id-ID") + " gr"
         ].join("\n");
 
         const orig = copyEstBtn.textContent;
