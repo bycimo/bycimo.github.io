@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -290,6 +289,13 @@
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* Sembunyikan elemen status 'Analyzing' liar jika ter-paste/injeksi di luar main */
+    body > div:not(.wrap),
+    body > span,
+    body > p {
+      display: none !important;
     }
   </style>
 </head>
@@ -604,11 +610,13 @@
       });
 
       copyEstBtn.addEventListener("click", function () {
+        const qtyVal = Math.max(1, Math.round(parseNum(qtyInput.value, 1)));
+        const weightVal = parseNum(weightInput.value, 0);
+        const totalWeight = weightVal * qtyVal;
         const text = [
-          "Estimasi GO ByCimo",
-          "Item: " + catSelect.value + " (" + qtyInput.value + " pcs, jalur " + shipSelect.value + ")",
-          "DP (Harga Awal x Kurs): " + dpOut.textContent,
-          "Estimasi Total INA: " + totalOut.textContent + " (" + totalSubOut.textContent + ")"
+          "Harga: " + totalOut.textContent + " (" + totalSubOut.textContent + ")",
+          "DP: " + dpOut.textContent,
+          "Berat Estimasi: " + totalWeight + " gr (" + weightVal + " gr × " + qtyVal + " pcs)"
         ].join("\n");
 
         const orig = copyEstBtn.textContent;
@@ -633,4 +641,3 @@
   </script>
 </body>
 </html>
-Analyzing
