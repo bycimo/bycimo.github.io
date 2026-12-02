@@ -613,10 +613,17 @@
         const qtyVal = Math.max(1, Math.round(parseNum(qtyInput.value, 1)));
         const weightVal = parseNum(weightInput.value, 0);
         const totalWeight = weightVal * qtyVal;
+
+        const fmtDot = function (str) {
+          return String(str || "").trim().replace(/^Rp\s+/i, "Rp. ");
+        };
+
         const text = [
-          "Harga: " + totalOut.textContent + " (" + totalSubOut.textContent + ")",
-          "DP: " + dpOut.textContent,
-          "Berat Estimasi: " + totalWeight + " gr (" + weightVal + " gr × " + qtyVal + " pcs)"
+          "Harga : " + fmtDot(totalOut.textContent),
+          "DP : " + fmtDot(dpOut.textContent),
+          "Berat Estimasi : " + totalWeight + "gr",
+          "",
+          "Apabila berat/tax naik maka harga akan naik"
         ].join("\n");
 
         const orig = copyEstBtn.textContent;
