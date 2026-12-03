@@ -72,6 +72,46 @@ Isi detail pesanan atau barang yang ingin kamu titip/pesan ke ByCimo. Pastikan d
 </p>
 </div>
 
+<!-- Kolom TNC & Cara Cek Order (Sebelum Cust Isi Orderan) -->
+<div class="bg-white border border-amber-300 rounded-2xl p-5 sm:p-6 space-y-4 soft-card text-xs sm:text-sm text-slate-800 leading-relaxed">
+<div class="font-extrabold text-red-700">
+⚠️FORM INI HANYA UNTUK YANG SUDAH FIX ORDER
+</div>
+
+<p class="font-bold text-slate-900">
+HARGA YANG DIBERIKAN SUDAH BERSIH INA (SESUAI ESTIMASI BERAT + RATE SHIPPING TAX) APABILA RATE SHIPTAX ATAU BERAT ESTIMASI TIDAK SESUAI DAN LEBIH MAHAL MAKA HARGA BARANG AKAN NAIK WALAUPUN SUDAH DIINFO FIX PRICE DIAWAL
+</p>
+
+<div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-2.5 text-xs text-slate-700">
+<div class="font-extrabold text-slate-900 text-sm">
+💓 cara cek order :
+</div>
+<ol class="list-decimal list-inside space-y-1">
+<li>buka web bycimo.github.io</li>
+<li>masukkan nama depan dan email form. boleh nama depan saja tapi khawatir ada nama yang sama</li>
+<li>skip bagian tanggal arrived, dan klik Cek Order</li>
+</ol>
+<div class="pt-2 border-t border-blue-200/80 space-y-1">
+<div class="font-bold text-slate-900">Status :</div>
+<div>• <strong>Not done</strong> : Barang kalian masih on proses, belum ada pelunasan dan masih ongoing</div>
+<div>• <strong>Done</strong> : Orderan kalian yang sudah selesai dan berhasil dicheckout shopee</div>
+<div>• <strong>All</strong>: Semua orderan kalian baik yang ongoing, completed</div>
+</div>
+</div>
+
+<p class="font-semibold text-red-700">
+⚠️ Barang yang sudah diorder ke website tidak bisa dibatalkan, diganti, atau dipindah tangankan
+</p>
+
+<p class="font-bold text-red-800 bg-red-50 border border-red-200 rounded-xl p-3.5 text-xs">
+‼️ Maksimal pelunasan sesuai tanggal yang sudah dituliskan di tabel pelunasan, apabila lewat dari 1 bulan tidak ada konfirmasi apapun atas keterlambatan maka DP dianggap HANGUS dan barang akan menjadi hak milik BYCIMO ‼️
+</p>
+
+<p class="font-bold text-blue-900 pt-1">
+isi form = setuju dengan TNC diatas😊🙏🏻
+</p>
+</div>
+
 <!-- 1. Detail Pesanan -->
 <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4 soft-card">
 <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">1. Detail Pesanan</h2>
@@ -79,7 +119,7 @@ Isi detail pesanan atau barang yang ingin kamu titip/pesan ke ByCimo. Pastikan d
 <div class="space-y-3" id="order-items-container">
 <div class="order-item-row bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
 <div class="flex items-center justify-between">
-<span class="text-xs font-bold text-slate-700">Item #1</span>
+<span class="item-row-label text-xs font-bold text-slate-700">Item #1</span>
 <button type="button" onclick="removeItemRow(this)" class="text-[11px] font-semibold text-red-600 hover:text-red-700 cursor-pointer">
 Hapus
 </button>
@@ -352,24 +392,6 @@ Buat Pesanan Baru
 <button onclick="searchOrder()" id="btn-track" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition cursor-pointer">
 Cari
 </button>
-</div>
-
-<!-- Kolom Tata Cara Cek Order -->
-<div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-3 text-xs text-slate-700">
-<div class="font-extrabold text-slate-900 text-sm">
-💓 cara cek order :
-</div>
-<ol class="list-decimal list-inside space-y-1 leading-relaxed text-slate-700">
-<li>buka web bycimo.github.io</li>
-<li>masukkan nama depan dan email form. boleh nama depan saja tapi khawatir ada nama yang sama</li>
-<li>skip bagian tanggal arrived, dan klik Cek Order</li>
-</ol>
-<div class="pt-2 border-t border-blue-200/80 space-y-1 leading-relaxed text-slate-700">
-<div class="font-bold text-slate-900">Status :</div>
-<div>• <strong>Not done</strong> : Barang kalian masih on proses, belum ada pelunasan dan masih ongoing</div>
-<div>• <strong>Done</strong> : Orderan kalian yang sudah selesai dan berhasil dicheckout shopee</div>
-<div>• <strong>All</strong>: Semua orderan kalian baik yang ongoing, completed</div>
-</div>
 </div>
 </div>
 
