@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ByCimo — Pre-Order Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0b0f;
+      color: #f4f4f6;
+    }
+    .crimson-glow {
+      box-shadow: 0 0 30px rgba(225, 29, 72, 0.15);
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-rose-600 selection:text-white">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-[#0b0b0f]/90 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-600 to-red-900 flex items-center justify-center font-extrabold text-sm tracking-tighter text-white shadow-md">
+          BC
+        </div>
+        <div>
+          <span class="font-bold text-base tracking-tight text-white">ByCimo</span>
+          <span class="text-[11px] uppercase tracking-widest text-rose-400 block -mt-1 font-semibold">Official PO Portal</span>
+        </div>
+      </div>
+
+      <nav class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+        <button onclick="switchTab('order')" id="tab-order" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-rose-600 text-white shadow cursor-pointer">
+          Form Order
+        </button>
+        <button onclick="switchTab('track')" id="tab-track" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white cursor-pointer">
+          Cek Status
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl w-full mx-auto px-4 py-8 flex-1">
+
+    <!-- ==================== TAB 1: FORM ORDER ==================== -->
+    <section id="view-order" class="space-y-6">
+
+      <!-- Banner Info Batch -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-rose-950/40 border border-zinc-800 p-6 crimson-glow">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span id="banner-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/30">
+            OPEN PO
+          </span>
+          <span id="banner-release" class="text-xs text-zinc-400"></span>
+        </div>
+        <h1 id="banner-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
+          Pre-Order Portal
+        </h1>
+        <p id="banner-desc" class="text-sm text-zinc-400 leading-relaxed"></p>
+      </div>
+
+      <!-- Step 1: Pilih Album & Kuantitas -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-300">1. Pilih Versi & Jumlah</h2>
+          <span class="text-xs text-zinc-500">Bisa campur versi & member</span>
+        </div>
+
+        <div id="catalog-list" class="grid gap-3.5"></div>
+      </div>
+
+      <!-- Step 2: Data Pemesan -->
+      <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-300">2. Data Pemesan</h2>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
+            <input type="text" id="cust-name" placeholder="Contoh: Alya Putri" class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">No. WhatsApp Aktif <span class="text-rose-500">*</span></label>
+            <input type="tel" id="cust-wa" placeholder="Contoh: 081234567890" class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Username X / IG / TikTok <span class="text-rose-500">*</span></label>
+            <input type="text" id="cust-social" placeholder="Contoh: @username (X)" class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Metode Pembayaran DP</label>
+            <select id="cust-payment" class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+              <option value="QRIS (All Payment)">QRIS (All Payment)</option>
+              <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="cust-note" placeholder="Misal: Tolong dipacking kardus tebal ya kak" class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+        </div>
+      </div>
+
+      <!-- Ringkasan & Checkout Box -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-300">Ringkasan Pesanan</h2>
+
+        <div id="summary-items" class="space-y-2 text-sm text-zinc-400 border-b border-zinc-800 pb-4">
+          <p class="text-zinc-500 italic text-xs">Belum ada item dipilih.</p>
+        </div>
+
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between text-zinc-400">
+            <span>Total Estimasi Harga Bersih</span>
+            <span id="summary-full" class="font-semibold text-zinc-200">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-zinc-400">
+            <span>Sisa Pelunasan (Saat Tiba di WH Indo)</span>
+            <span id="summary-rem" class="font-medium text-zinc-400">Rp 0</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-zinc-800/80">
+            <span class="font-bold text-white">Total DP Dibayar Sekarang</span>
+            <span id="summary-dp" class="text-xl font-extrabold text-rose-400">Rp 0</span>
+          </div>
+        </div>
+
+        <p id="error-msg" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-800/60 px-3 py-2 rounded-lg"></p>
+
+        <button onclick="submitOrder()" id="btn-submit-order" class="w-full py-3.5 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white font-bold text-sm transition-all shadow-lg shadow-rose-600/20 cursor-pointer">
+          Buat Pesanan & Lanjut Pembayaran
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== HASIL INVOICE & PEMBAYARAN ==================== -->
+    <section id="view-invoice" class="hidden space-y-6">
+      <div class="bg-zinc-900 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-lg shrink-0">
+            ✓
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Pesanan Berhasil Dicatat!</h2>
+            <p class="text-xs text-zinc-400">Transfer DP sesuai nominal di bawah, lalu upload bukti transfernya.</p>
+          </div>
+        </div>
+
+        <!-- Kode Order -->
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-zinc-500 block">Kode Order Kamu</span>
+            <span id="inv-code" class="text-lg font-extrabold text-rose-400 tracking-wide">-</span>
+          </div>
+          <button onclick="copyText('inv-code', this)" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition cursor-pointer">
+            Salin Kode
+          </button>
+        </div>
+
+        <!-- Kotak Instruksi Pembayaran (BCA & QRIS) -->
+        <div class="bg-zinc-950 border border-rose-500/30 rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Instruksi Pembayaran DP</span>
+            <span id="inv-dp" class="font-extrabold text-white text-base">Rp 0</span>
+          </div>
+
+          <!-- Detail Rekening BCA -->
+          <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl p-3.5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400 block">Bank BCA</span>
+              <span id="bca-number" class="text-base sm:text-lg font-extrabold text-white tracking-wider">8555129579</span>
+              <span class="text-xs text-zinc-400 block">a/n <strong class="text-zinc-200">Nadifa Aulia</strong></span>
+            </div>
+            <button onclick="copyText('bca-number', this)" class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs font-semibold transition cursor-pointer">
+              Salin No. Rek
+            </button>
+          </div>
+
+          <!-- Detail QRIS -->
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 text-center space-y-3">
+            <div>
+              <span class="text-xs font-bold text-white block">Atau Scan QRIS (Semua E-Wallet & M-Banking)</span>
+              <span class="text-[11px] text-zinc-400">Pastikan nama merchant tertera <strong class="text-zinc-200">Nadifa Aulia / QRIS CIMACIMO</strong></span>
+            </div>
+
+            <div class="max-w-[230px] mx-auto bg-white p-2.5 rounded-xl shadow-md">
+              <img
+                id="qris-img"
+                src="qris.jpg"
+                alt="QRIS Pembayaran ByCimo - Nadifa Aulia"
+                onerror="this.style.display='none'; document.getElementById('qris-placeholder').classList.remove('hidden');"
+                class="w-full h-auto rounded-lg object-contain"
+              />
+              <div id="qris-placeholder" class="hidden py-10 px-3 text-center border-2 border-dashed border-zinc-300 rounded-lg text-zinc-600">
+                <p class="text-xs font-bold text-zinc-800">Gambar QRIS Belum Diunggah</p>
+                <p class="text-[10px] mt-1 leading-tight">Pastikan file gambar QRIS ada di folder yang sama dengan index.html</p>
+              </div>
+            </div>
+
+            <div>
+              <a id="qris-download" href="qris.jpg" download="QRIS-ByCimo.jpg" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition">
+                ⬇ Simpan Gambar QRIS
+              </a>
+            </div>
+          </div>
+
+          <!-- Kolom Upload Bukti Transfer -->
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="proof-file" class="text-xs font-bold text-white">Upload Bukti Transfer DP</label>
+              <span class="text-[11px] text-zinc-400">JPG / PNG (Maks. 5MB)</span>
+            </div>
+
+            <input
+              type="file"
+              id="proof-file"
+              accept="image/*"
+              onchange="handleProofSelected(event)"
+              class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-500 cursor-pointer bg-zinc-950 border border-zinc-800 rounded-xl p-1.5"
+            />
+
+            <div id="proof-preview-box" class="hidden space-y-2 pt-1">
+              <img id="proof-preview-img" src="" alt="Preview Bukti Transfer" class="max-h-48 rounded-lg border border-zinc-700 mx-auto object-contain" />
+              <p id="proof-filename" class="text-[11px] text-zinc-400 text-center"></p>
+            </div>
+
+            <button
+              onclick="uploadProof()"
+              id="btn-upload-proof"
+              class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition cursor-pointer"
+            >
+              Kirim Bukti Transfer
+            </button>
+
+            <p id="proof-status-msg" class="hidden text-xs rounded-lg px-3 py-2"></p>
+          </div>
+        </div>
+
+        <!-- Ringkasan Item -->
+        <div class="space-y-2 text-sm border-y border-zinc-800 py-4">
+          <div class="flex justify-between">
+            <span class="text-zinc-400">Pemesan</span>
+            <span id="inv-name" class="font-semibold text-white">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-zinc-400">Metode Dipilih</span>
+            <span id="inv-pay" class="font-semibold text-white">-</span>
+          </div>
+          <div class="pt-2">
+            <span class="text-zinc-400 block mb-1">Detail Item:</span>
+            <div id="inv-items" class="space-y-1 text-xs text-zinc-300 bg-zinc-950/60 p-3 rounded-lg border border-zinc-800/80"></div>
+          </div>
+        </div>
+
+        <!-- Preview Format WA Otomatis -->
+        <div class="space-y-2">
+          <span class="text-xs font-semibold text-zinc-400">Format Konfirmasi WhatsApp Admin:</span>
+          <pre id="wa-preview" class="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 text-xs text-zinc-300 whitespace-pre-wrap font-mono leading-relaxed"></pre>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3 pt-1">
+          <button onclick="copyWAFormat()" id="btn-copy-wa" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition cursor-pointer">
+            Salin Format & Konfirmasi WA
+          </button>
+          <button onclick="resetOrderForm()" class="py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs transition cursor-pointer">
+            Buat Pesanan Baru
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CEK STATUS PESANAN ==================== -->
+    <section id="view-track" class="hidden space-y-6">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Cek Status Pesanan PO</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Cukup masukkan <strong class="text-zinc-200">Nama Depan</strong> atau <strong class="text-zinc-200">Nomor HP / WhatsApp</strong> yang terdaftar saat order.</p>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="track-input" onkeydown="if(event.key==='Enter') searchOrder()" placeholder="Contoh: Alya atau 081299887766" class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none" />
+          <button onclick="searchOrder()" id="btn-track" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition cursor-pointer">
+            Cari
+          </button>
+        </div>
+      </div>
+
+      <div id="track-result" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-zinc-900 py-6 text-center text-xs text-zinc-600">
+    ByCimo Group Order & Jastip System
+  </footer>
+
+  <script>
+    // =========================================================================
+    // BAGIAN YANG TINGGAL KAMU GANTI TIAP GANTI PO / ALBUM / MERCH
+    // =========================================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlAvMRs6LHNFgWqujGjV0VkTf4krVLppf7RhvxN77M9-FGgyF4hXxSpS_aHfRg9Bd_Pw/exec';
+
+    const INFO_PO = {
+      badge: 'OPEN PO • BATCH 1',
+      rilis: 'Est. Rilis Jepang: 2026',
+      judulPO: 'NCT JNJM — “TOXIC HEART”',
+      deskripsi: 'Japan Debut Single • Harga bersih (include EMS & Tax). Pelunasan dilakukan saat barang tiba di WH Indonesia.',
+      prefixKode: 'PO-JNJM-',
+      namaTabSheet: 'JNJM',
+      gambarQRIS: 'qris.jpg'
+    };
+
+    const DAFTAR_PRODUK = [
+      {
+        id: 'love-heist',
+        nama: 'Love Heist Ver (JNJM)',
+        harga: 405000,
+        dp: 315000,
+        berat: '150 gr',
+        pakaiMember: false
+      },
+      {
+        id: 'love-jack',
+        nama: 'Love Jack Ver',
+        harga: 390000,
+        dp: 300000,
+        berat: '150 gr',
+        pakaiMember: true,
+        member: ['Jeno', 'Jaemin']
+      },
+      {
+        id: 'love-bite',
+        nama: 'Love Bite Ver',
+        harga: 390000,
+        dp: 300000,
+        berat: '150 gr',
+        pakaiMember: true,
+        member: ['Jeno', 'Jaemin']
+      },
+      {
+        id: 'standard',
+        nama: 'Standard Ver',
+        harga: 270000,
+        dp: 180000,
+        berat: '150 gr',
+        pakaiMember: false
+      }
+    ];
+    // =========================================================================
+
+    const cartQty = {};
+    DAFTAR_PRODUK.forEach(p => {
+      if (!p.pakaiMember) {
+        cartQty[p.id] = 0;
+      } else {
+        (p.member || []).forEach(m => {
+          cartQty[`${p.id}__${m}`] = 0;
+        });
+      }
+    });
+
+    let currentOrderData = null;
+    let selectedProofFile = null;
+    let proofUploaded = false;
+
+    const formatIDR = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+
+    function maskPhone(phone) {
+      if (phone.length < 8) return phone;
+      return phone.slice(0, 4) + '••••' + phone.slice(-3);
+    }
+
+    function applyBannerAndQris() {
+      document.getElementById('banner-badge').textContent = INFO_PO.badge || 'OPEN PO';
+      document.getElementById('banner-release').textContent = INFO_PO.rilis || '';
+      document.getElementById('banner-title').textContent = INFO_PO.judulPO || 'Pre-Order Portal';
+      document.getElementById('banner-desc').textContent = INFO_PO.deskripsi || '';
+
+      const qrisSrc = INFO_PO.gambarQRIS || 'qris.jpg';
+      document.getElementById('qris-img').src = qrisSrc;
+      document.getElementById('qris-download').href = qrisSrc;
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById('catalog-list');
+      container.innerHTML = DAFTAR_PRODUK.map(p => {
+        if (!p.pakaiMember) {
+          const q = cartQty[p.id] || 0;
+          return `
+            <div class="bg-zinc-900/90 border ${q > 0 ? 'border-rose-500/70 bg-rose-950/10' : 'border-zinc-800'} rounded-2xl p-4 sm:p-5 transition-all">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-white text-base">${p.nama}</h3>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">Est. ${p.berat}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <span class="text-zinc-300 font-semibold">Harga: ${formatIDR(p.harga)}</span>
+                    <span class="text-zinc-600">•</span>
+                    <span class="text-rose-400 font-bold">DP: ${formatIDR(p.dp)} / pcs</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <button onclick="updateQty('${p.id}', -1)" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold flex items-center justify-center transition cursor-pointer">−</button>
+                  <span class="w-8 text-center font-bold text-sm text-white">${q}</span>
+                  <button onclick="updateQty('${p.id}', 1)" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold flex items-center justify-center transition cursor-pointer">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const members = p.member || [];
+          const totalVerQty = members.reduce((acc, m) => acc + (cartQty[`${p.id}__${m}`] || 0), 0);
+          return `
+            <div class="bg-zinc-900/90 border ${totalVerQty > 0 ? 'border-rose-500/70 bg-rose-950/10' : 'border-zinc-800'} rounded-2xl p-4 sm:p-5 transition-all space-y-3.5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-white text-base">${p.nama}</h3>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">Est. ${p.berat}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <span class="text-zinc-300 font-semibold">Harga: ${formatIDR(p.harga)}</span>
+                    <span class="text-zinc-600">•</span>
+                    <span class="text-rose-400 font-bold">DP: ${formatIDR(p.dp)} / pcs</span>
+                  </div>
+                </div>
+                <span class="text-[11px] text-zinc-400 bg-zinc-950 border border-zinc-800 px-2.5 py-1 rounded-lg">
+                  Pilih jumlah per member
+                </span>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-zinc-800/80">
+                ${members.map(mName => {
+                  const key = `${p.id}__${mName}`;
+                  const mq = cartQty[key] || 0;
+                  return `
+                    <div class="flex items-center justify-between bg-zinc-950/90 border ${mq > 0 ? 'border-rose-500/50' : 'border-zinc-800/90'} rounded-xl px-3.5 py-2.5">
+                      <div>
+                        <span class="text-xs font-bold text-white block">${mName}</span>
+                        <span class="text-[11px] text-zinc-500">${mq > 0 ? mq + ' pcs dipilih' : '0 pcs'}</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button onclick="updateQty('${key}', -1)" class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer">−</button>
+                        <span class="w-6 text-center font-bold text-xs text-white">${mq}</span>
+                        <button onclick="updateQty('${key}', 1)" class="w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer">+</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function updateQty(key, delta) {
+      cartQty[key] = Math.max(0, (cartQty[key] || 0) + delta);
+      renderCatalog();
+      updateSummary();
+    }
+
+    function getSelectedLines() {
+      const lines = [];
+      DAFTAR_PRODUK.forEach(p => {
+        if (!p.pakaiMember) {
+          const q = cartQty[p.id] || 0;
+          if (q > 0) {
+            lines.push({
+              label: `${q}x ${p.nama}`,
+              qty: q,
+              fullSubtotal: p.harga * q,
+              dpSubtotal: p.dp * q
+            });
+          }
+        } else {
+          (p.member || []).forEach(mName => {
+            const q = cartQty[`${p.id}__${mName}`] || 0;
+            if (q > 0) {
+              lines.push({
+                label: `${q}x ${p.nama} (${mName})`,
+                qty: q,
+                fullSubtotal: p.harga * q,
+                dpSubtotal: p.dp * q
+              });
+            }
+          });
+        }
+      });
+      return lines;
+    }
+
+    function updateSummary() {
+      const lines = getSelectedLines();
+      const summaryBox = document.getElementById('summary-items');
+
+      if (lines.length === 0) {
+        summaryBox.innerHTML = `<p class="text-zinc-500 italic text-xs">Belum ada item dipilih.</p>`;
+        document.getElementById('summary-full').textContent = 'Rp 0';
+        document.getElementById('summary-rem').textContent = 'Rp 0';
+        document.getElementById('summary-dp').textContent = 'Rp 0';
+        return;
+      }
+
+      let totalFull = 0;
+      let totalDP = 0;
+
+      summaryBox.innerHTML = lines.map(item => {
+        totalFull += item.fullSubtotal;
+        totalDP += item.dpSubtotal;
+        return `
+          <div class="flex justify-between items-center text-xs sm:text-sm">
+            <span class="text-zinc-200 font-medium">${item.label}</span>
+            <span class="text-zinc-400">DP ${formatIDR(item.dpSubtotal)}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('summary-full').textContent = formatIDR(totalFull);
+      document.getElementById('summary-rem').textContent = formatIDR(totalFull - totalDP);
+      document.getElementById('summary-dp').textContent = formatIDR(totalDP);
+    }
+
+    function buildWAText(code, name, wa, social, items, totalDP, payment, note, proofNote) {
+      return (
+`Halo ByCimo! Saya mau konfirmasi order PO (${INFO_PO.judulPO || INFO_PO.namaTabSheet}):
+Kode Order: ${code}
+Nama: ${name}
+No. WA: ${wa}
+Username: ${social}
+Pesanan:
+${items.map(s => `- ${s}`).join('\n')}
+Total DP: ${formatIDR(totalDP)}
+Metode Bayar: ${payment}${note ? `\nCatatan: ${note}` : ''}${proofNote ? `\nBukti Transfer: ${proofNote}` : ''}`
+      );
+    }
+
+    async function sendToSheet(payload) {
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sheetName: INFO_PO.namaTabSheet,
+          orderPrefix: INFO_PO.prefixKode,
+          ...payload
+        })
+      });
+    }
+
+    async function submitOrder() {
+      const name = document.getElementById('cust-name').value.trim();
+      const wa = document.getElementById('cust-wa').value.trim();
+      const social = document.getElementById('cust-social').value.trim();
+      const payment = document.getElementById('cust-payment').value;
+      const note = document.getElementById('cust-note').value.trim();
+      const errEl = document.getElementById('error-msg');
+      const btn = document.getElementById('btn-submit-order');
+
+      const lines = getSelectedLines();
+
+      if (lines.length === 0) {
+        errEl.textContent = 'Pilih minimal 1 item terlebih dahulu.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!name || !wa || !social) {
+        errEl.textContent = 'Mohon lengkapi Nama, No. WhatsApp, dan Username sosmed kamu.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const totalFull = lines.reduce((sum, l) => sum + l.fullSubtotal, 0);
+      const totalDP = lines.reduce((sum, l) => sum + l.dpSubtotal, 0);
+      const itemStrings = lines.map(l => l.label);
+      const orderCode = (INFO_PO.prefixKode || 'PO-') + String(Date.now()).slice(-4);
+
+      currentOrderData = {
+        code: orderCode,
+        name,
+        wa,
+        social,
+        items: itemStrings,
+        fullTotal: totalFull,
+        dpTotal: totalDP,
+        payment,
+        note
+      };
+
+      selectedProofFile = null;
+      proofUploaded = false;
+      document.getElementById('proof-file').value = '';
+      document.getElementById('proof-preview-box').classList.add('hidden');
+      const proofMsg = document.getElementById('proof-status-msg');
+      proofMsg.classList.add('hidden');
+      proofMsg.textContent = '';
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan pesanan...';
+
+      try {
+        if (APPS_SCRIPT_URL) {
+          await sendToSheet(currentOrderData);
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Buat Pesanan & Lanjut Pembayaran';
+      }
+
+      document.getElementById('inv-code').textContent = orderCode;
+      document.getElementById('inv-name').textContent = `${name} (${social})`;
+      document.getElementById('inv-pay').textContent = payment;
+      document.getElementById('inv-dp').textContent = formatIDR(totalDP);
+      document.getElementById('inv-items').innerHTML = itemStrings.map(s => `<div>• ${s}</div>`).join('');
+      document.getElementById('wa-preview').textContent = buildWAText(
+        orderCode, name, wa, social, itemStrings, totalDP, payment, note, 'Akan dilampirkan'
+      );
+
+      document.getElementById('view-order').classList.add('hidden');
+      document.getElementById('view-invoice').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleProofSelected(event) {
+      const file = event.target.files[0];
+      const previewBox = document.getElementById('proof-preview-box');
+      const previewImg = document.getElementById('proof-preview-img');
+      const fileNameEl = document.getElementById('proof-filename');
+      const msgEl = document.getElementById('proof-status-msg');
+
+      msgEl.classList.add('hidden');
+
+      if (!file) {
+        selectedProofFile = null;
+        previewBox.classList.add('hidden');
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        msgEl.textContent = 'Ukuran file maksimal 5MB. Silakan pilih gambar yang lebih kecil.';
+        msgEl.className = 'text-xs rounded-lg px-3 py-2 bg-rose-950/60 text-rose-300 border border-rose-700/50';
+        msgEl.classList.remove('hidden');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        selectedProofFile = {
+          name: file.name,
+          mime: file.type || 'image/jpeg',
+          base64: e.target.result
+        };
+        previewImg.src = e.target.result;
+        fileNameEl.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+        previewBox.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadProof() {
+      const msgEl = document.getElementById('proof-status-msg');
+      const btn = document.getElementById('btn-upload-proof');
+
+      if (!selectedProofFile) {
+        msgEl.textContent = 'Silakan pilih file gambar bukti transfer terlebih dahulu.';
+        msgEl.className = 'text-xs rounded-lg px-3 py-2 bg-rose-950/60 text-rose-300 border border-rose-700/50';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengunggah bukti...';
+
+      try {
+        if (APPS_SCRIPT_URL && currentOrderData) {
+          await sendToSheet({
+            ...currentOrderData,
+            proofName: selectedProofFile.name,
+            proofMime: selectedProofFile.mime,
+            proofBase64: selectedProofFile.base64
+          });
+        }
+
+        proofUploaded = true;
+        msgEl.textContent = `✓ Bukti transfer (${selectedProofFile.name}) berhasil dikirim ke Google Drive & Sheets!`;
+        msgEl.className = 'text-xs rounded-lg px-3 py-2 bg-emerald-950/60 text-emerald-300 border border-emerald-700/50';
+        msgEl.classList.remove('hidden');
+
+        if (currentOrderData) {
+          document.getElementById('wa-preview').textContent = buildWAText(
+            currentOrderData.code,
+            currentOrderData.name,
+            currentOrderData.wa,
+            currentOrderData.social,
+            currentOrderData.items,
+            currentOrderData.dpTotal,
+            currentOrderData.payment,
+            currentOrderData.note,
+            `Sudah diupload via web (${selectedProofFile.name})`
+          );
+        }
+      } catch (err) {
+        msgEl.textContent = 'Gagal mengunggah bukti transfer. Silakan coba lagi atau kirim langsung ke WA admin.';
+        msgEl.className = 'text-xs rounded-lg px-3 py-2 bg-rose-950/60 text-rose-300 border border-rose-700/50';
+        msgEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Bukti Transfer';
+      }
+    }
+
+    function copyText(elementId, btnEl) {
+      const text = document.getElementById(elementId).textContent.trim();
+      navigator.clipboard.writeText(text);
+      const original = btnEl.textContent;
+      btnEl.textContent = '✓ Tersalin';
+      setTimeout(() => { btnEl.textContent = original; }, 2000);
+    }
+
+    function copyWAFormat() {
+      const txt = document.getElementById('wa-preview').textContent;
+      navigator.clipboard.writeText(txt);
+      const btn = document.getElementById('btn-copy-wa');
+      btn.textContent = '✓ Format Tersalin!';
+      setTimeout(() => { btn.textContent = 'Salin Format & Konfirmasi WA'; }, 2500);
+    }
+
+    function resetOrderForm() {
+      Object.keys(cartQty).forEach(k => cartQty[k] = 0);
+      renderCatalog();
+      updateSummary();
+      document.getElementById('view-invoice').classList.add('hidden');
+      document.getElementById('view-order').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      const isOrder = tab === 'order';
+      document.getElementById('view-order').classList.toggle('hidden', !isOrder);
+      document.getElementById('view-invoice').classList.add('hidden');
+      document.getElementById('view-track').classList.toggle('hidden', isOrder);
+
+      document.getElementById('tab-order').className = isOrder
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-rose-600 text-white shadow cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white cursor-pointer';
+
+      document.getElementById('tab-track').className = !isOrder
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-rose-600 text-white shadow cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white cursor-pointer';
+    }
+
+    async function searchOrder() {
+      const q = document.getElementById('track-input').value.trim().toLowerCase();
+      const resEl = document.getElementById('track-result');
+      const btn = document.getElementById('btn-track');
+      if (!q) return;
+
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      let ordersList = [];
+      if (APPS_SCRIPT_URL) {
+        try {
+          const fetchUrl = `${APPS_SCRIPT_URL}?tab=${encodeURIComponent(INFO_PO.namaTabSheet || '')}`;
+          const response = await fetch(fetchUrl);
+          const remoteOrders = await response.json();
+          if (Array.isArray(remoteOrders)) {
+            ordersList = remoteOrders;
+          }
+        } catch (err) {
+          console.error('Gagal mengambil data dari Sheets:', err);
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Cari';
+
+      const cleanPhoneQuery = q.replace(/[^0-9]/g, '');
+
+      const matches = ordersList.filter(o => {
+        const fullName = String(o.name || '').trim().toLowerCase();
+        const firstName = fullName.split(/\s+/)[0];
+        const matchName = firstName === q || (q.length >= 2 && fullName.includes(q));
+
+        const cleanOrderPhone = String(o.wa || '').replace(/[^0-9]/g, '');
+        const matchPhone = cleanPhoneQuery.length >= 4 && cleanOrderPhone.includes(cleanPhoneQuery);
+
+        return matchName || matchPhone;
+      });
+
+      if (matches.length === 0) {
+        resEl.innerHTML = `
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center text-sm text-zinc-400">
+            Pesanan tidak ditemukan. Coba masukkan Nama Depan atau Nomor HP yang kamu daftarkan saat order.
+          </div>
+        `;
+        return;
+      }
+
+      const steps = ['Order Masuk', 'DP Terverifikasi', 'Dikirim dari Jepang', 'Tiba di WH Indo'];
+
+      resEl.innerHTML = matches.map(o => `
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+            <div>
+              <span class="text-xs text-zinc-400 block">Pemesan: <strong class="text-white">${o.name}</strong> (${maskPhone(String(o.wa || ''))})</span>
+              <span class="font-extrabold text-rose-400 text-sm">${o.code}</span>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              ${o.status}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 pt-1">
+            ${steps.map((st, idx) => `
+              <div class="space-y-1.5">
+                <div class="h-1.5 rounded-full ${idx < (Number(o.statusStep) || 1) ? 'bg-rose-500' : 'bg-zinc-800'}"></div>
+                <span class="block text-[10px] leading-tight ${idx < (Number(o.statusStep) || 1) ? 'text-zinc-200 font-semibold' : 'text-zinc-600'}">${st}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="text-xs text-zinc-300 space-y-1 bg-zinc-950 p-3.5 rounded-xl border border-zinc-800/80">
+            <div class="font-semibold text-zinc-400 mb-1">Detail Pesanan:</div>
+            ${(o.items || []).map(i => `<div>• ${i}</div>`).join('')}
+            <div class="pt-2 mt-2 border-t border-zinc-800 flex justify-between text-zinc-400">
+              <span>DP Terbayar: <strong class="text-emerald-400">${formatIDR(o.dpTotal)}</strong></span>
+              <span>Sisa Pelunasan: <strong class="text-white">${formatIDR((o.fullTotal || 0) - (o.dpTotal || 0))}</strong></span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    applyBannerAndQris();
+    renderCatalog();
+  </script>
+</body>
+</html>
