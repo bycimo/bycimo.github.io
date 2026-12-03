@@ -92,34 +92,44 @@
             <input type="text" id="cust-name" placeholder="Contoh: Alya Putri" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp Aktif <span class="text-blue-600">*</span></label>
-            <input type="tel" id="cust-wa" placeholder="Contoh: 081234567890" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Aktif <span class="text-blue-600">*</span></label>
+            <input type="email" id="cust-email" placeholder="Contoh: alya@email.com" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
           </div>
         </div>
 
         <div class="grid sm:grid-cols-2 gap-4">
           <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp Aktif <span class="text-blue-600">*</span></label>
+            <input type="tel" id="cust-wa" placeholder="Contoh: 081234567890" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username X / IG / TikTok <span class="text-blue-600">*</span></label>
             <input type="text" id="cust-social" placeholder="Contoh: @username (X)" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Pembayaran DP</label>
-            <select id="cust-payment" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none transition">
-              <option value="QRIS (All Payment)">QRIS (All Payment)</option>
-              <option value="Transfer Bank BCA">Transfer Bank BCA</option>
-            </select>
-          </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Tambahan (Opsional)</label>
-          <input type="text" id="cust-note" placeholder="Misal: Tolong dipacking kardus tebal ya kak" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Pembayaran DP</label>
+            <select id="cust-payment" onchange="updateSummary()" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none transition">
+              <option value="QRIS (All Payment)">QRIS (All Payment)</option>
+              <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+              <option value="Transfer SeaBank">Transfer SeaBank</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Tambahan (Opsional)</label>
+            <input type="text" id="cust-note" placeholder="Misal: Tolong dipacking kardus tebal ya kak" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
+          </div>
         </div>
       </div>
 
       <!-- 3. Ringkasan, Pembayaran & Upload Bukti Transfer -->
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5 soft-card">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">3. Ringkasan, Pembayaran & Bukti Transfer</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">3. Ringkasan, Pembayaran & Bukti Transfer</h2>
+          <span class="text-[11px] text-slate-500">QRIS &gt; Rp 100.000 wajib +0.3%</span>
+        </div>
 
         <div id="summary-items" class="space-y-2 text-sm text-slate-600 border-b border-slate-100 pb-4">
           <p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>
@@ -131,6 +141,14 @@
             <span id="summary-full" class="font-semibold text-slate-800">Rp 0</span>
           </div>
           <div class="flex justify-between text-slate-600">
+            <span>Subtotal DP Dasar</span>
+            <span id="summary-dp-base" class="font-semibold text-slate-800">Rp 0</span>
+          </div>
+          <div id="qris-fee-row" class="hidden flex justify-between text-blue-700 text-xs sm:text-sm">
+            <span>Biaya QRIS (+0.3% di atas Rp 100.000)</span>
+            <span id="summary-qris-fee" class="font-bold">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
             <span>Sisa Pelunasan (Saat Tiba di WH Indo)</span>
             <span id="summary-rem" class="font-medium text-slate-500">Rp 0</span>
           </div>
@@ -140,23 +158,36 @@
           </div>
         </div>
 
-        <!-- Rekening BCA -->
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 block">Bank BCA</span>
-            <span id="bca-number" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-wider">8555129579</span>
-            <span class="text-xs text-slate-500 block">a/n <strong class="text-slate-700">Nadifa Aulia</strong></span>
+        <!-- Rekening BCA & SeaBank -->
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 block">Bank BCA</span>
+              <span id="bca-number" class="text-base font-extrabold text-slate-900 tracking-wider">8555129579</span>
+              <span class="text-xs text-slate-500 block">a/n <strong class="text-slate-700">Nadifa Aulia</strong></span>
+            </div>
+            <button type="button" onclick="copyText('bca-number', this)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-blue-700 text-xs font-semibold transition cursor-pointer">
+              Salin
+            </button>
           </div>
-          <button type="button" onclick="copyText('bca-number', this)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-blue-700 text-xs font-semibold transition cursor-pointer">
-            Salin No. Rek
-          </button>
+
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 block">Transfer SeaBank</span>
+              <span id="seabank-number" class="text-base font-extrabold text-slate-900 tracking-wider">901061923808</span>
+              <span class="text-xs text-slate-500 block">a/n <strong class="text-slate-700">Nadifa A</strong></span>
+            </div>
+            <button type="button" onclick="copyText('seabank-number', this)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-blue-700 text-xs font-semibold transition cursor-pointer">
+              Salin
+            </button>
+          </div>
         </div>
 
         <!-- QRIS -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-3">
           <div>
             <span class="text-xs font-bold text-slate-900 block">Atau Scan QRIS (Semua E-Wallet & M-Banking)</span>
-            <span class="text-[11px] text-slate-500">Pastikan nama merchant tertera <strong class="text-slate-700">Nadifa Aulia / QRIS CIMACIMO</strong></span>
+            <span class="text-[11px] text-slate-500">QRIS di atas Rp 100.000 wajib tambah <strong>0.3%</strong> • Merchant: <strong class="text-slate-700">Nadifa Aulia / QRIS CIMACIMO</strong></span>
           </div>
 
           <div class="max-w-[220px] mx-auto bg-white p-2.5 rounded-xl border border-slate-200">
@@ -221,7 +252,7 @@
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Pesanan NCT JNJM Kamu Sudah Berhasil Masuk!</h2>
             <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-              Terima kasih sudah order di ByCimo. Data pesanan dan bukti transfer kamu sudah tercatat. Silakan join grup order WhatsApp di bawah ini ya.
+              Email konfirmasi pesanan sudah dikirim ke alamat email kamu. Silakan join grup order WhatsApp di bawah ini juga ya.
             </p>
           </div>
         </div>
@@ -259,6 +290,14 @@
           <div class="flex justify-between">
             <span class="text-slate-500">Pemesan</span>
             <span id="done-name" class="font-semibold text-slate-900">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Email</span>
+            <span id="done-email" class="font-semibold text-slate-900">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Metode Pembayaran</span>
+            <span id="done-payment" class="font-semibold text-slate-900">-</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500">Total DP</span>
@@ -387,6 +426,17 @@
       return phone.slice(0, 4) + '••••' + phone.slice(-3);
     }
 
+    function calculateDPBreakdown(baseDP, paymentMethod) {
+      const cleanBase = Math.max(0, Number(baseDP || 0));
+      const isQRIS = String(paymentMethod || '').toUpperCase().includes('QRIS');
+      const qrisFee = (isQRIS && cleanBase > 100000) ? Math.round(cleanBase * 0.003) : 0;
+      return {
+        baseDP: cleanBase,
+        qrisFee,
+        finalDP: cleanBase + qrisFee
+      };
+    }
+
     function applyBannerAndQris() {
       document.getElementById('banner-badge').textContent = INFO_PO.badge || 'OPEN PO';
       document.getElementById('banner-release').textContent = INFO_PO.rilis || '';
@@ -511,22 +561,26 @@
 
     function updateSummary() {
       const lines = getSelectedLines();
+      const payment = document.getElementById('cust-payment').value;
       const summaryBox = document.getElementById('summary-items');
+      const feeRow = document.getElementById('qris-fee-row');
 
       if (lines.length === 0) {
         summaryBox.innerHTML = `<p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>`;
         document.getElementById('summary-full').textContent = 'Rp 0';
+        document.getElementById('summary-dp-base').textContent = 'Rp 0';
         document.getElementById('summary-rem').textContent = 'Rp 0';
         document.getElementById('summary-dp').textContent = 'Rp 0';
+        feeRow.classList.add('hidden');
         return;
       }
 
       let totalFull = 0;
-      let totalDP = 0;
+      let baseDP = 0;
 
       summaryBox.innerHTML = lines.map(item => {
         totalFull += item.fullSubtotal;
-        totalDP += item.dpSubtotal;
+        baseDP += item.dpSubtotal;
         return `
           <div class="flex justify-between items-center text-xs sm:text-sm">
             <span class="text-slate-800 font-medium">${item.label}</span>
@@ -535,9 +589,19 @@
         `;
       }).join('');
 
+      const calc = calculateDPBreakdown(baseDP, payment);
+
       document.getElementById('summary-full').textContent = formatIDR(totalFull);
-      document.getElementById('summary-rem').textContent = formatIDR(totalFull - totalDP);
-      document.getElementById('summary-dp').textContent = formatIDR(totalDP);
+      document.getElementById('summary-dp-base').textContent = formatIDR(calc.baseDP);
+      document.getElementById('summary-rem').textContent = formatIDR(Math.max(0, totalFull - calc.baseDP));
+      document.getElementById('summary-dp').textContent = formatIDR(calc.finalDP);
+
+      if (calc.qrisFee > 0) {
+        document.getElementById('summary-qris-fee').textContent = '+' + formatIDR(calc.qrisFee);
+        feeRow.classList.remove('hidden');
+      } else {
+        feeRow.classList.add('hidden');
+      }
     }
 
     function handleProofSelected(event) {
@@ -576,16 +640,17 @@
       reader.readAsDataURL(file);
     }
 
-    function buildWAText(code, name, wa, social, items, totalDP, payment, note, proofName) {
+    function buildWAText(code, name, email, wa, social, items, totalDP, qrisFee, payment, note, proofName) {
       return (
 `Halo ByCimo! Saya sudah submit order PO (${INFO_PO.judulPO || INFO_PO.namaTabSheet}):
 Kode Order: ${code}
 Nama: ${name}
+Email: ${email}
 No. WA: ${wa}
 Username: ${social}
 Pesanan:
 ${items.map(s => `- ${s}`).join('\n')}
-Total DP: ${formatIDR(totalDP)}
+Total DP: ${formatIDR(totalDP)}${qrisFee > 0 ? ` (termasuk biaya QRIS +0.3%: ${formatIDR(qrisFee)})` : ''}
 Metode Bayar: ${payment}
 Bukti Transfer: ${proofName}${note ? `\nCatatan: ${note}` : ''}
 Grup Order WA: ${WA_GROUP_URL}`
@@ -594,6 +659,7 @@ Grup Order WA: ${WA_GROUP_URL}`
 
     async function submitOrder() {
       const name = document.getElementById('cust-name').value.trim();
+      const email = document.getElementById('cust-email').value.trim();
       const wa = document.getElementById('cust-wa').value.trim();
       const social = document.getElementById('cust-social').value.trim();
       const payment = document.getElementById('cust-payment').value;
@@ -607,8 +673,8 @@ Grup Order WA: ${WA_GROUP_URL}`
         errEl.classList.remove('hidden');
         return;
       }
-      if (!name || !wa || !social) {
-        errEl.textContent = 'Mohon lengkapi Nama, No. WhatsApp, dan Username sosmed kamu.';
+      if (!name || !email || !wa || !social) {
+        errEl.textContent = 'Mohon lengkapi Nama, Email, No. WhatsApp, dan Username sosmed kamu.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -620,12 +686,13 @@ Grup Order WA: ${WA_GROUP_URL}`
 
       errEl.classList.add('hidden');
       const totalFull = lines.reduce((sum, l) => sum + l.fullSubtotal, 0);
-      const totalDP = lines.reduce((sum, l) => sum + l.dpSubtotal, 0);
+      const baseDP = lines.reduce((sum, l) => sum + l.dpSubtotal, 0);
+      const calc = calculateDPBreakdown(baseDP, payment);
       const itemStrings = lines.map(l => l.label);
       const orderCode = (INFO_PO.prefixKode || 'PO-') + String(Date.now()).slice(-4);
 
       btn.disabled = true;
-      btn.textContent = 'Mengirim order & bukti transfer...';
+      btn.textContent = 'Mengirim order & email konfirmasi...';
 
       try {
         if (APPS_SCRIPT_URL) {
@@ -636,13 +703,18 @@ Grup Order WA: ${WA_GROUP_URL}`
             body: JSON.stringify({
               sheetName: INFO_PO.namaTabSheet,
               orderPrefix: INFO_PO.prefixKode,
+              poTitle: INFO_PO.judulPO,
+              waGroupUrl: WA_GROUP_URL,
               code: orderCode,
               name,
+              email,
               wa,
               social,
               items: itemStrings,
               fullTotal: totalFull,
-              dpTotal: totalDP,
+              dpTotal: calc.finalDP,
+              baseDP: calc.baseDP,
+              qrisFee: calc.qrisFee,
               payment,
               note,
               proofName: selectedProofFile.name,
@@ -654,10 +726,14 @@ Grup Order WA: ${WA_GROUP_URL}`
 
         document.getElementById('done-code').textContent = orderCode;
         document.getElementById('done-name').textContent = `${name} (${social})`;
-        document.getElementById('done-dp').textContent = formatIDR(totalDP);
+        document.getElementById('done-email').textContent = email;
+        document.getElementById('done-payment').textContent = payment;
+        document.getElementById('done-dp').textContent = calc.qrisFee > 0
+          ? `${formatIDR(calc.finalDP)} (incl. QRIS +0.3% ${formatIDR(calc.qrisFee)})`
+          : formatIDR(calc.finalDP);
         document.getElementById('done-items').innerHTML = itemStrings.map(s => `<div>• ${s}</div>`).join('');
         document.getElementById('wa-preview').textContent = buildWAText(
-          orderCode, name, wa, social, itemStrings, totalDP, payment, note, selectedProofFile.name
+          orderCode, name, email, wa, social, itemStrings, calc.finalDP, calc.qrisFee, payment, note, selectedProofFile.name
         );
 
         document.getElementById('view-order').classList.add('hidden');
