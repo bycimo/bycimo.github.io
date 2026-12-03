@@ -43,9 +43,9 @@ Personal Order →
 <button type="button" onclick="switchTab('order')" id="tab-order" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer">
 Form Order
 </button>
-<button type="button" onclick="switchTab('track')" id="tab-track" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700 cursor-pointer">
+<a href="https://bycimo.github.io/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700">
 Cek Status
-</button>
+</a>
 </nav>
 </div>
 </div>
@@ -62,12 +62,13 @@ Cek Status
 <span id="banner-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
 OPEN PO • BATCH 1
 </span>
-<span id="banner-release" class="text-xs font-medium text-slate-500"></span>
+<span id="banner-release" class="text-xs font-medium text-slate-500">Est. Rilis Jepang: 2026</span>
 </div>
 <h1 id="banner-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
 NCT JNJM - "TOXIC HEART"
 </h1>
 <p id="banner-desc" class="text-sm text-slate-600 leading-relaxed">
+Japan Debut Single • Harga bersih (include EMS & Tax). Pelunasan dilakukan saat barang tiba di WH Indonesia.
 </p>
 </div>
 
@@ -379,25 +380,6 @@ Buat Pesanan Baru
 </div>
 </section>
 
-<!-- ==================== TAB CEK STATUS PESANAN ==================== -->
-<section id="view-track" class="hidden space-y-5">
-<div class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 soft-card">
-<div>
-<h2 id="track-heading" class="text-lg font-extrabold text-slate-900">Cek Status Pesanan</h2>
-<p class="text-xs text-slate-500 mt-0.5">Cukup masukkan <strong class="text-slate-700">Nama Depan</strong> atau <strong class="text-slate-700">Nomor HP / WhatsApp</strong> yang terdaftar saat order.</p>
-</div>
-
-<div class="flex gap-2">
-<input type="text" id="track-input" onkeydown="if(event.key==='Enter') searchOrder()" placeholder="Contoh: Alya atau 081299887766" class="flex-1 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none" />
-<button type="button" onclick="searchOrder()" id="btn-track" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition cursor-pointer">
-Cari
-</button>
-</div>
-</div>
-
-<div id="track-result" class="space-y-3"></div>
-</section>
-
 </main>
 
 <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
@@ -414,7 +396,9 @@ const WA_ADMIN_NUMBER = '6285810117201';
 
 const INFO_PO = {
 badge: 'OPEN PO • BATCH 1',
+rilis: 'Est. Rilis Jepang: 2026',
 judulPO: 'NCT JNJM - "TOXIC HEART"',
+deskripsi: 'Japan Debut Single • Harga bersih ESTIMASI apabila berat&tax naik maka harga naik (include EMS & Tax). Pelunasan dilakukan saat barang tiba di WH Indonesia.',
 prefixKode: 'PO-JNJM-',
 namaTabSheet: 'JNJM',
 gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
@@ -479,11 +463,6 @@ function getActivePoTitle() {
 return (INFO_PO.judulPO && String(INFO_PO.judulPO).trim()) || INFO_PO.namaTabSheet || 'PO ByCimo';
 }
 
-function maskPhone(phone) {
-if (phone.length < 8) return phone;
-return phone.slice(0, 4) + '••••' + phone.slice(-3);
-}
-
 function calculateDPBreakdown(baseDP, paymentMethod) {
 const cleanBase = Math.max(0, Number(baseDP || 0));
 const isQRIS = String(paymentMethod || '').toUpperCase().includes('QRIS');
@@ -504,7 +483,6 @@ document.getElementById('banner-release').textContent = INFO_PO.rilis || '';
 document.getElementById('banner-title').textContent = poTitle;
 document.getElementById('banner-desc').textContent = INFO_PO.deskripsi || '';
 document.getElementById('done-heading').textContent = 'Pesanan ' + poTitle + ' Kamu Sudah Berhasil Masuk!';
-document.getElementById('track-heading').textContent = 'Cek Status Pesanan ' + poTitle;
 
 const qrisSrc = INFO_PO.gambarQRIS || 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg';
 document.getElementById('qris-img').src = qrisSrc;
@@ -841,7 +819,6 @@ document.getElementById('proof-preview-box').classList.add('hidden');
 renderCatalog();
 updateSummary();
 document.getElementById('view-done').classList.add('hidden');
-document.getElementById('view-track').classList.add('hidden');
 document.getElementById('view-order').classList.remove('hidden');
 }
 
@@ -849,66 +826,10 @@ function switchTab(tab) {
 const isOrder = tab === 'order';
 document.getElementById('view-order').classList.toggle('hidden', !isOrder);
 document.getElementById('view-done').classList.add('hidden');
-document.getElementById('view-track').classList.toggle('hidden', isOrder);
 
 document.getElementById('tab-order').className = isOrder
 ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer'
 : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700 cursor-pointer';
-
-document.getElementById('tab-track').className = !isOrder
-? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer'
-: 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700 cursor-pointer';
-}
-
-async function searchOrder() {
-const query = document.getElementById('track-input').value.trim();
-const resultBox = document.getElementById('track-result');
-const btn = document.getElementById('btn-track');
-
-if (!query) {
-resultBox.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">Masukkan nama atau nomor WhatsApp terlebih dahulu.</div>';
-return;
-}
-
-if (!APPS_SCRIPT_URL) {
-resultBox.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">Endpoint pelacakan belum diatur.</div>';
-return;
-}
-
-btn.disabled = true;
-btn.textContent = 'Mencari...';
-resultBox.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">Mencari data pesanan...</div>';
-
-try {
-const url = APPS_SCRIPT_URL + '?action=search&sheet=' + encodeURIComponent(INFO_PO.namaTabSheet || '') + '&q=' + encodeURIComponent(query);
-const res = await fetch(url);
-const data = await res.json();
-const rows = Array.isArray(data) ? data : (Array.isArray(data.results) ? data.results : []);
-
-if (rows.length === 0) {
-resultBox.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-5 text-xs text-slate-500 text-center">Pesanan tidak ditemukan untuk pencarian "<strong>' + query + '</strong>".</div>';
-} else {
-resultBox.innerHTML = rows.map(function(r) {
-const itemStr = Array.isArray(r.items) ? r.items.join(', ') : (r.items || '-');
-return (
-'<div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 soft-card">' +
-'<div class="flex items-center justify-between gap-2">' +
-'<span class="text-sm font-extrabold text-blue-700">' + (r.code || r.orderCode || '-') + '</span>' +
-'<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">' + (r.status || 'Tercatat') + '</span>' +
-'</div>' +
-'<p class="text-xs text-slate-700"><strong>Pemesan:</strong> ' + (r.name || '-') + ' (' + maskPhone(String(r.wa || '')) + ')</p>' +
-'<p class="text-xs text-slate-600"><strong>Pesanan:</strong> ' + itemStr + '</p>' +
-'<p class="text-xs text-slate-600"><strong>Total DP:</strong> ' + (r.dpTotal ? formatIDR(r.dpTotal) : '-') + '</p>' +
-'</div>'
-);
-}).join('');
-}
-} catch (err) {
-resultBox.innerHTML = '<div class="bg-white border border-red-200 rounded-2xl p-4 text-xs text-red-700">Gagal memuat status pesanan. Silakan coba lagi.</div>';
-} finally {
-btn.disabled = false;
-btn.textContent = 'Cari';
-}
 }
 
 applyBannerAndQris();
