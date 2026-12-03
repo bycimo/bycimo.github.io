@@ -40,10 +40,10 @@ ByCimo
 </a>
 
 <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-<button onclick="switchTab('order')" id="tab-order" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer">
+<button type="button" onclick="switchTab('order')" id="tab-order" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer">
 Form Order
 </button>
-<button onclick="switchTab('track')" id="tab-track" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700 cursor-pointer">
+<button type="button" onclick="switchTab('track')" id="tab-track" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700 cursor-pointer">
 Cek Status
 </button>
 </nav>
@@ -79,7 +79,7 @@ Isi detail pesanan atau barang yang ingin kamu titip/pesan ke ByCimo. Pastikan d
 </div>
 
 <p class="font-bold text-slate-900">
-HARGA YANG DIBERIKAN SUDAH BERSIH INA (SESUAI ESTIMASI BERAT + RATE SHIPPING TAX) APABILA RATE SHIPTAX ATAU BERAT ESTIMASI TIDAK SESUAI DAN LEBIH MAHAL, MAKA HARGA BARANG AKAN NAIK
+HARGA YANG DIBERIKAN SUDAH BERSIH INA (SESUAI ESTIMASI BERAT + RATE SHIPPING TAX) APABILA RATE SHIPTAX ATAU BERAT ESTIMASI TIDAK SESUAI DAN LEBIH MAHAL MAKA HARGA BARANG AKAN NAIK WALAUPUN SUDAH DIINFO FIX PRICE DIAWAL
 </p>
 
 <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-2.5 text-xs text-slate-700">
@@ -134,9 +134,31 @@ Hapus
 <input type="number" min="1" value="1" class="item-qty w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" oninput="updateSummary()" />
 </div>
 </div>
+<div class="grid sm:grid-cols-2 gap-3">
 <div>
 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nominal DP / Harga per Item (Rp) <span class="text-blue-600">*</span></label>
 <input type="number" min="0" step="100" class="item-dp w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" placeholder="Contoh: 180000" oninput="updateSummary()" />
+</div>
+<div>
+<label class="block text-[11px] font-semibold text-slate-600 mb-1">Link Barang (Opsional)</label>
+<input type="url" class="item-link w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" placeholder="https://..." oninput="updateSummary()" />
+</div>
+</div>
+<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+<div class="flex items-center justify-between">
+<label class="text-[11px] font-semibold text-slate-700">Foto Barang yang Dipesan (Opsional)</label>
+<span class="text-[10px] text-slate-400">JPG / PNG (Maks. 5MB)</span>
+</div>
+<input
+type="file"
+accept="image/*"
+onchange="handleItemPhotoSelected(this)"
+class="item-photo-input block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg p-1"
+/>
+<div class="item-photo-preview-box hidden pt-1 text-center space-y-1">
+<img src="" alt="Preview Foto Barang" class="item-photo-preview-img max-h-36 rounded-lg border border-slate-200 mx-auto object-contain bg-white p-1" />
+<p class="item-photo-filename text-[10px] text-slate-500"></p>
+</div>
 </div>
 </div>
 </div>
@@ -195,7 +217,7 @@ Hapus
 <span class="text-[11px] text-slate-500">QRIS &gt; Rp 100.000 wajib +0.3%</span>
 </div>
 
-<div id="summary-items" class="space-y-2 text-sm text-slate-600 border-b border-slate-100 pb-4">
+<div id="summary-items" class="space-y-3 text-sm text-slate-600 border-b border-slate-100 pb-4">
 <p class="text-slate-400 italic text-xs">Belum ada item diisi.</p>
 </div>
 
@@ -290,7 +312,7 @@ class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:
 
 <p id="error-msg" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-lg"></p>
 
-<button onclick="submitOrder()" id="btn-submit-order" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm transition-all shadow-sm cursor-pointer">
+<button type="button" onclick="submitOrder()" id="btn-submit-order" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm transition-all shadow-sm cursor-pointer">
 Submit Order
 </button>
 </div>
@@ -318,7 +340,7 @@ Data pesanan kamu sudah tercatat. Setelah transfer, <strong>WAJIB</strong> klik 
 <span class="text-[11px] uppercase tracking-wider text-slate-500 block">Kode Order Kamu</span>
 <span id="done-code" class="text-lg font-extrabold text-blue-700 tracking-wide">-</span>
 </div>
-<button onclick="copyText('done-code', this)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-xs font-semibold text-blue-700 transition cursor-pointer">
+<button type="button" onclick="copyText('done-code', this)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-xs font-semibold text-blue-700 transition cursor-pointer">
 Salin Kode
 </button>
 </div>
@@ -343,7 +365,7 @@ Salin Kode
 </div>
 <div class="pt-2">
 <span class="text-slate-500 block mb-1">Detail Item:</span>
-<div id="done-items" class="space-y-1 text-xs text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200/80"></div>
+<div id="done-items" class="space-y-2 text-xs text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200/80"></div>
 </div>
 </div>
 
@@ -372,7 +394,7 @@ KONFIRMASI ADMIN CIMO (APABILA SUDAH TF)
 </div>
 
 <div class="pt-1">
-<button onclick="resetOrderForm()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer">
+<button type="button" onclick="resetOrderForm()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer">
 Buat Pesanan Baru
 </button>
 </div>
@@ -389,7 +411,7 @@ Buat Pesanan Baru
 
 <div class="flex gap-2">
 <input type="text" id="track-input" onkeydown="if(event.key==='Enter') searchOrder()" placeholder="Contoh: sabit atau 082131904204" class="flex-1 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none" />
-<button onclick="searchOrder()" id="btn-track" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition cursor-pointer">
+<button type="button" onclick="searchOrder()" id="btn-track" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition cursor-pointer">
 Cari
 </button>
 </div>
@@ -425,7 +447,9 @@ gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris
 let selectedProofFile = null;
 let itemRowCounter = 1;
 
-const formatIDR = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+const formatIDR = function(num) {
+return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+};
 
 function getActiveOrderLabel() {
 return (INFO_ORDER.judulOrder && String(INFO_ORDER.judulOrder).trim()) || INFO_ORDER.namaTabSheet || 'Personal Order';
@@ -442,21 +466,21 @@ const isQRIS = String(paymentMethod || '').toUpperCase().includes('QRIS');
 const qrisFee = (isQRIS && cleanBase > 100000) ? Math.round(cleanBase * 0.003) : 0;
 return {
 baseDP: cleanBase,
-qrisFee,
+qrisFee: qrisFee,
 finalDP: cleanBase + qrisFee
 };
 }
 
 function applyBannerAndQris() {
 const label = getActiveOrderLabel();
-document.title = `ByCimo — ${label}`;
+document.title = 'ByCimo — ' + label;
 document.getElementById('nav-order-subtitle').textContent = label;
 document.getElementById('banner-badge').textContent = INFO_ORDER.badge || 'PERSONAL ORDER';
 document.getElementById('banner-note-top').textContent = INFO_ORDER.catatanAtas || '';
 document.getElementById('banner-title').textContent = label;
 document.getElementById('banner-desc').textContent = INFO_ORDER.deskripsi || '';
-document.getElementById('done-heading').textContent = `Pesanan ${label} Kamu Sudah Berhasil Masuk!`;
-document.getElementById('track-heading').textContent = `Cek Status Pesanan ${label}`;
+document.getElementById('done-heading').textContent = 'Pesanan ' + label + ' Kamu Sudah Berhasil Masuk!';
+document.getElementById('track-heading').textContent = 'Cek Status Pesanan ' + label;
 
 const qrisSrc = INFO_ORDER.gambarQRIS || 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg';
 document.getElementById('qris-img').src = qrisSrc;
@@ -465,10 +489,50 @@ document.getElementById('qris-download').href = qrisSrc;
 
 function refreshItemLabels() {
 const rows = document.querySelectorAll('#order-items-container .order-item-row');
-rows.forEach((row, idx) => {
+rows.forEach(function(row, idx) {
 const labelEl = row.querySelector('.item-row-label');
-if (labelEl) labelEl.textContent = `Item #${idx + 1}`;
+if (labelEl) labelEl.textContent = 'Item #' + (idx + 1);
 });
+}
+
+function buildItemRowHtml() {
+return (
+'<div class="flex items-center justify-between">' +
+'<span class="item-row-label text-xs font-bold text-slate-700">Item</span>' +
+'<button type="button" onclick="removeItemRow(this)" class="text-[11px] font-semibold text-red-600 hover:text-red-700 cursor-pointer">Hapus</button>' +
+'</div>' +
+'<div class="grid sm:grid-cols-3 gap-3">' +
+'<div class="sm:col-span-2">' +
+'<label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Barang / Detail <span class="text-blue-600">*</span></label>' +
+'<input type="text" class="item-name w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" placeholder="Contoh: Standard Ver" oninput="updateSummary()" />' +
+'</div>' +
+'<div>' +
+'<label class="block text-[11px] font-semibold text-slate-600 mb-1">Jumlah <span class="text-blue-600">*</span></label>' +
+'<input type="number" min="1" value="1" class="item-qty w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" oninput="updateSummary()" />' +
+'</div>' +
+'</div>' +
+'<div class="grid sm:grid-cols-2 gap-3">' +
+'<div>' +
+'<label class="block text-[11px] font-semibold text-slate-600 mb-1">Nominal DP / Harga per Item (Rp) <span class="text-blue-600">*</span></label>' +
+'<input type="number" min="0" step="100" class="item-dp w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" placeholder="Contoh: 180000" oninput="updateSummary()" />' +
+'</div>' +
+'<div>' +
+'<label class="block text-[11px] font-semibold text-slate-600 mb-1">Link Barang (Opsional)</label>' +
+'<input type="url" class="item-link w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" placeholder="https://..." oninput="updateSummary()" />' +
+'</div>' +
+'</div>' +
+'<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">' +
+'<div class="flex items-center justify-between">' +
+'<label class="text-[11px] font-semibold text-slate-700">Foto Barang yang Dipesan (Opsional)</label>' +
+'<span class="text-[10px] text-slate-400">JPG / PNG (Maks. 5MB)</span>' +
+'</div>' +
+'<input type="file" accept="image/*" onchange="handleItemPhotoSelected(this)" class="item-photo-input block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg p-1" />' +
+'<div class="item-photo-preview-box hidden pt-1 text-center space-y-1">' +
+'<img src="" alt="Preview Foto Barang" class="item-photo-preview-img max-h-36 rounded-lg border border-slate-200 mx-auto object-contain bg-white p-1" />' +
+'<p class="item-photo-filename text-[10px] text-slate-500"></p>' +
+'</div>' +
+'</div>'
+);
 }
 
 function addItemRow() {
@@ -476,28 +540,7 @@ itemRowCounter += 1;
 const container = document.getElementById('order-items-container');
 const wrapper = document.createElement('div');
 wrapper.className = 'order-item-row bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3';
-wrapper.innerHTML = `
-<div class="flex items-center justify-between">
-<span class="item-row-label text-xs font-bold text-slate-700">Item</span>
-<button type="button" onclick="removeItemRow(this)" class="text-[11px] font-semibold text-red-600 hover:text-red-700 cursor-pointer">
-Hapus
-</button>
-</div>
-<div class="grid sm:grid-cols-3 gap-3">
-<div class="sm:col-span-2">
-<label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Barang / Detail <span class="text-blue-600">*</span></label>
-<input type="text" class="item-name w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" placeholder="Contoh: Standard Ver" oninput="updateSummary()" />
-</div>
-<div>
-<label class="block text-[11px] font-semibold text-slate-600 mb-1">Jumlah <span class="text-blue-600">*</span></label>
-<input type="number" min="1" value="1" class="item-qty w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" oninput="updateSummary()" />
-</div>
-</div>
-<div>
-<label class="block text-[11px] font-semibold text-slate-600 mb-1">Nominal DP / Harga per Item (Rp) <span class="text-blue-600">*</span></label>
-<input type="number" min="0" step="100" class="item-dp w-full bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none" placeholder="Contoh: 180000" oninput="updateSummary()" />
-</div>
-`;
+wrapper.innerHTML = buildItemRowHtml();
 container.appendChild(wrapper);
 refreshItemLabels();
 updateSummary();
@@ -511,18 +554,64 @@ refreshItemLabels();
 updateSummary();
 }
 
+function handleItemPhotoSelected(inputEl) {
+const file = inputEl.files[0];
+const row = inputEl.closest('.order-item-row');
+const previewBox = row.querySelector('.item-photo-preview-box');
+const previewImg = row.querySelector('.item-photo-preview-img');
+const fileNameEl = row.querySelector('.item-photo-filename');
+const errEl = document.getElementById('error-msg');
+
+errEl.classList.add('hidden');
+
+if (!file) {
+delete row._itemPhoto;
+previewBox.classList.add('hidden');
+updateSummary();
+return;
+}
+
+if (file.size > 5 * 1024 * 1024) {
+errEl.textContent = 'Ukuran foto barang maksimal 5MB. Silakan pilih gambar yang lebih kecil.';
+errEl.classList.remove('hidden');
+inputEl.value = '';
+delete row._itemPhoto;
+previewBox.classList.add('hidden');
+updateSummary();
+return;
+}
+
+const reader = new FileReader();
+reader.onload = function(e) {
+row._itemPhoto = {
+name: file.name,
+mime: file.type || 'image/jpeg',
+base64: e.target.result
+};
+previewImg.src = e.target.result;
+fileNameEl.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+previewBox.classList.remove('hidden');
+updateSummary();
+};
+reader.readAsDataURL(file);
+}
+
 function getOrderLines() {
 const rows = document.querySelectorAll('#order-items-container .order-item-row');
 const lines = [];
-rows.forEach(row => {
+rows.forEach(function(row) {
 const name = (row.querySelector('.item-name')?.value || '').trim();
 const qty = Math.max(0, Number(row.querySelector('.item-qty')?.value || 0));
 const dpUnit = Math.max(0, Number(row.querySelector('.item-dp')?.value || 0));
+const link = (row.querySelector('.item-link')?.value || '').trim();
+const photo = row._itemPhoto || null;
 if (name && qty > 0) {
 lines.push({
-label: `${qty}x ${name}`,
-qty,
-dpSubtotal: qty * dpUnit
+label: qty + 'x ' + name,
+qty: qty,
+dpSubtotal: qty * dpUnit,
+link: link,
+photo: photo
 });
 }
 });
@@ -536,7 +625,7 @@ const summaryBox = document.getElementById('summary-items');
 const feeRow = document.getElementById('qris-fee-row');
 
 if (lines.length === 0) {
-summaryBox.innerHTML = `<p class="text-slate-400 italic text-xs">Belum ada item diisi.</p>`;
+summaryBox.innerHTML = '<p class="text-slate-400 italic text-xs">Belum ada item diisi.</p>';
 document.getElementById('summary-dp-base').textContent = 'Rp 0';
 document.getElementById('summary-dp').textContent = 'Rp 0';
 feeRow.classList.add('hidden');
@@ -544,14 +633,24 @@ return;
 }
 
 let baseDP = 0;
-summaryBox.innerHTML = lines.map(item => {
+summaryBox.innerHTML = lines.map(function(item) {
 baseDP += item.dpSubtotal;
-return `
-<div class="flex justify-between items-center text-xs sm:text-sm">
-<span class="text-slate-800 font-medium">${item.label}</span>
-<span class="text-slate-500">DP ${formatIDR(item.dpSubtotal)}</span>
-</div>
-`;
+const linkHtml = item.link
+? '<div class="text-[11px] text-blue-600 truncate">Link: ' + item.link + '</div>'
+: '';
+const photoHtml = item.photo
+? '<div class="pt-1 flex items-center gap-2"><img src="' + item.photo.base64 + '" alt="Foto ' + item.label + '" class="h-12 w-12 rounded-lg border border-slate-200 object-cover bg-white" /><span class="text-[11px] text-slate-500">Foto: ' + item.photo.name + '</span></div>'
+: '';
+return (
+'<div class="space-y-0.5 text-xs sm:text-sm">' +
+'<div class="flex justify-between items-center">' +
+'<span class="text-slate-800 font-medium">' + item.label + '</span>' +
+'<span class="text-slate-500">DP ' + formatIDR(item.dpSubtotal) + '</span>' +
+'</div>' +
+linkHtml +
+photoHtml +
+'</div>'
+);
 }).join('');
 
 const calc = calculateDPBreakdown(baseDP, payment);
@@ -596,34 +695,41 @@ mime: file.type || 'image/jpeg',
 base64: e.target.result
 };
 previewImg.src = e.target.result;
-fileNameEl.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+fileNameEl.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
 previewBox.classList.remove('hidden');
 };
 reader.readAsDataURL(file);
 }
 
-function buildWAText(code, name, email, wa, social, items, totalDP, qrisFee, payment) {
+function buildWAText(code, name, email, wa, social, lines, totalDP, qrisFee, payment) {
 const orderLabel = getActiveOrderLabel();
 const dpLine = qrisFee > 0
-? `Total DP: ${formatIDR(totalDP)} (termasuk biaya QRIS +0.3%: ${formatIDR(qrisFee)})`
-: `Total DP: ${formatIDR(totalDP)}`;
+? 'Total DP: ' + formatIDR(totalDP) + ' (termasuk biaya QRIS +0.3%: ' + formatIDR(qrisFee) + ')'
+: 'Total DP: ' + formatIDR(totalDP);
+
+const itemWaLines = lines.map(function(l) {
+let text = '• ' + l.label;
+if (l.link) text += '\n  Link: ' + l.link;
+if (l.photo) text += '\n  Foto Barang: ' + l.photo.name;
+return text;
+}).join('\n');
 
 return [
-`Halo ByCimo! Saya sudah submit order PO (${orderLabel}):`,
-`Kode Order: ${code}`,
-`Nama: ${name}`,
-`Email: ${email}`,
-`No. WA: ${wa}`,
-`Username: ${social}`,
-`Pesanan:`,
-items.map(s => `• ${s}`).join('\n'),
+'Halo ByCimo! Saya sudah submit order PO (' + orderLabel + '):',
+'Kode Order: ' + code,
+'Nama: ' + name,
+'Email: ' + email,
+'No. WA: ' + wa,
+'Username: ' + social,
+'Pesanan:',
+itemWaLines,
 dpLine,
-`Metode Bayar: ${payment}`
+'Metode Bayar: ' + payment
 ].join('\n');
 }
 
 function buildWaAdminUrl(waText) {
-return `https://wa.me/${WA_ADMIN_NUMBER}?text=${encodeURIComponent(waText)}`;
+return 'https://wa.me/' + WA_ADMIN_NUMBER + '?text=' + encodeURIComponent(waText);
 }
 
 async function submitOrder() {
@@ -654,9 +760,18 @@ return;
 }
 
 errEl.classList.add('hidden');
-const baseDP = lines.reduce((sum, l) => sum + l.dpSubtotal, 0);
+const baseDP = lines.reduce(function(sum, l) { return sum + l.dpSubtotal; }, 0);
 const calc = calculateDPBreakdown(baseDP, payment);
-const itemStrings = lines.map(l => l.label);
+const itemStrings = lines.map(function(l) { return l.label; });
+const itemDetails = lines.map(function(l) {
+return {
+label: l.label,
+link: l.link || '',
+photoName: l.photo ? l.photo.name : '',
+photoMime: l.photo ? l.photo.mime : '',
+photoBase64: l.photo ? l.photo.base64 : ''
+};
+});
 const orderCode = (INFO_ORDER.prefixKode || 'PO-PERS-') + String(Date.now()).slice(-4);
 const orderLabel = getActiveOrderLabel();
 
@@ -674,16 +789,17 @@ sheetName: INFO_ORDER.namaTabSheet,
 orderPrefix: INFO_ORDER.prefixKode,
 orderTitle: orderLabel,
 code: orderCode,
-name,
-email,
-wa,
-social,
+name: name,
+email: email,
+wa: wa,
+social: social,
 items: itemStrings,
+itemDetails: itemDetails,
 dpTotal: calc.finalDP,
 baseDP: calc.baseDP,
 qrisFee: calc.qrisFee,
-payment,
-note,
+payment: payment,
+note: note,
 proofName: selectedProofFile.name,
 proofMime: selectedProofFile.mime,
 proofBase64: selectedProofFile.base64
@@ -692,17 +808,33 @@ proofBase64: selectedProofFile.base64
 }
 
 const waText = buildWAText(
-orderCode, name, email, wa, social, itemStrings, calc.finalDP, calc.qrisFee, payment
+orderCode, name, email, wa, social, lines, calc.finalDP, calc.qrisFee, payment
 );
 
 document.getElementById('done-code').textContent = orderCode;
-document.getElementById('done-name').textContent = `${name} (${social})`;
+document.getElementById('done-name').textContent = name + ' (' + social + ')';
 document.getElementById('done-email').textContent = email;
 document.getElementById('done-payment').textContent = payment;
 document.getElementById('done-dp').textContent = calc.qrisFee > 0
-? `${formatIDR(calc.finalDP)} (incl. QRIS +0.3% ${formatIDR(calc.qrisFee)})`
+? formatIDR(calc.finalDP) + ' (incl. QRIS +0.3% ' + formatIDR(calc.qrisFee) + ')'
 : formatIDR(calc.finalDP);
-document.getElementById('done-items').innerHTML = itemStrings.map(s => `<div>• ${s}</div>`).join('');
+
+document.getElementById('done-items').innerHTML = lines.map(function(l) {
+const linkBlock = l.link
+? '<div class="text-[11px] text-blue-600 pl-3 break-all">Link: <a href="' + l.link + '" target="_blank" rel="noopener noreferrer" class="underline">' + l.link + '</a></div>'
+: '';
+const photoBlock = l.photo
+? '<div class="pl-3 pt-1 flex items-center gap-2"><img src="' + l.photo.base64 + '" alt="Foto ' + l.label + '" class="h-14 w-14 rounded-lg border border-slate-200 object-cover bg-white" /><span class="text-[11px] text-slate-500">' + l.photo.name + '</span></div>'
+: '';
+return (
+'<div class="space-y-0.5">' +
+'<div class="font-medium text-slate-800">• ' + l.label + '</div>' +
+linkBlock +
+photoBlock +
+'</div>'
+);
+}).join('');
+
 document.getElementById('wa-preview').textContent = waText;
 document.getElementById('btn-konfirmasi-wa').href = buildWaAdminUrl(waText);
 
@@ -723,10 +855,15 @@ const text = document.getElementById(elementId).textContent.trim();
 navigator.clipboard.writeText(text);
 const original = btnEl.textContent;
 btnEl.textContent = '✓ Tersalin';
-setTimeout(() => { btnEl.textContent = original; }, 2000);
+setTimeout(function() { btnEl.textContent = original; }, 2000);
 }
 
 function resetOrderForm() {
+const container = document.getElementById('order-items-container');
+container.innerHTML = '<div class="order-item-row bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">' + buildItemRowHtml() + '</div>';
+itemRowCounter = 1;
+refreshItemLabels();
+
 selectedProofFile = null;
 document.getElementById('proof-file').value = '';
 document.getElementById('proof-preview-box').classList.add('hidden');
@@ -757,42 +894,45 @@ const resultBox = document.getElementById('track-result');
 const btn = document.getElementById('btn-track');
 
 if (!query) {
-resultBox.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">Masukkan nama atau nomor WhatsApp terlebih dahulu.</div>`;
+resultBox.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">Masukkan nama atau nomor WhatsApp terlebih dahulu.</div>';
 return;
 }
 
 if (!APPS_SCRIPT_URL) {
-resultBox.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">Endpoint pelacakan belum diatur.</div>`;
+resultBox.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">Endpoint pelacakan belum diatur.</div>';
 return;
 }
 
 btn.disabled = true;
 btn.textContent = 'Mencari...';
-resultBox.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">Mencari data pesanan...</div>`;
+resultBox.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">Mencari data pesanan...</div>';
 
 try {
-const url = `${APPS_SCRIPT_URL}?action=search&sheet=${encodeURIComponent(INFO_ORDER.namaTabSheet || '')}&q=${encodeURIComponent(query)}`;
+const url = APPS_SCRIPT_URL + '?action=search&sheet=' + encodeURIComponent(INFO_ORDER.namaTabSheet || '') + '&q=' + encodeURIComponent(query);
 const res = await fetch(url);
 const data = await res.json();
 const rows = Array.isArray(data) ? data : (Array.isArray(data.results) ? data.results : []);
 
 if (rows.length === 0) {
-resultBox.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-5 text-xs text-slate-500 text-center">Pesanan tidak ditemukan untuk pencarian "<strong>${query}</strong>".</div>`;
+resultBox.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-5 text-xs text-slate-500 text-center">Pesanan tidak ditemukan untuk pencarian "<strong>' + query + '</strong>".</div>';
 } else {
-resultBox.innerHTML = rows.map(r => `
-<div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 soft-card">
-<div class="flex items-center justify-between gap-2">
-<span class="text-sm font-extrabold text-blue-700">${r.code || r.orderCode || '-'}</span>
-<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${r.status || 'Tercatat'}</span>
-</div>
-<p class="text-xs text-slate-700"><strong>Pemesan:</strong> ${r.name || '-'} (${maskPhone(String(r.wa || ''))})</p>
-<p class="text-xs text-slate-600"><strong>Pesanan:</strong> ${Array.isArray(r.items) ? r.items.join(', ') : (r.items || '-')}</p>
-<p class="text-xs text-slate-600"><strong>Total DP:</strong> ${r.dpTotal ? formatIDR(r.dpTotal) : '-'}</p>
-</div>
-`).join('');
+resultBox.innerHTML = rows.map(function(r) {
+const itemStr = Array.isArray(r.items) ? r.items.join(', ') : (r.items || '-');
+return (
+'<div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 soft-card">' +
+'<div class="flex items-center justify-between gap-2">' +
+'<span class="text-sm font-extrabold text-blue-700">' + (r.code || r.orderCode || '-') + '</span>' +
+'<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">' + (r.status || 'Tercatat') + '</span>' +
+'</div>' +
+'<p class="text-xs text-slate-700"><strong>Pemesan:</strong> ' + (r.name || '-') + ' (' + maskPhone(String(r.wa || '')) + ')</p>' +
+'<p class="text-xs text-slate-600"><strong>Pesanan:</strong> ' + itemStr + '</p>' +
+'<p class="text-xs text-slate-600"><strong>Total DP:</strong> ' + (r.dpTotal ? formatIDR(r.dpTotal) : '-') + '</p>' +
+'</div>'
+);
+}).join('');
 }
 } catch (err) {
-resultBox.innerHTML = `<div class="bg-white border border-red-200 rounded-2xl p-4 text-xs text-red-700">Gagal memuat status pesanan. Silakan coba lagi.</div>`;
+resultBox.innerHTML = '<div class="bg-white border border-red-200 rounded-2xl p-4 text-xs text-red-700">Gagal memuat status pesanan. Silakan coba lagi.</div>';
 } finally {
 btn.disabled = false;
 btn.textContent = 'Cari';
