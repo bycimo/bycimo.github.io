@@ -170,22 +170,6 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 <span class="text-[11px] text-slate-500">QRIS &gt; Rp 100.000 wajib +0.3%</span>
 </div>
 
-<!-- Pilihan Skema DP: DP Penuh atau DP 1 -->
-<div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2">
-<div class="flex items-center justify-between gap-2">
-<span class="text-xs font-bold text-slate-900">Pilih Skema DP Dibayar Sekarang</span>
-<span class="text-[11px] text-slate-500">DP 2 bisa langsung chat admin</span>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<button type="button" id="btn-dp-full" onclick="setDpScheme('full')" class="py-2 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer">
-DP Penuh
-</button>
-<button type="button" id="btn-dp-1" onclick="setDpScheme('dp1')" class="py-2 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer">
-DP 1 (Cicilan)
-</button>
-</div>
-</div>
-
 <div id="summary-items" class="space-y-2 text-sm text-slate-600 border-b border-slate-100 pb-4">
 <p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>
 </div>
@@ -196,7 +180,7 @@ DP 1 (Cicilan)
 <span id="summary-full" class="font-semibold text-slate-800">Rp 0</span>
 </div>
 <div class="flex justify-between text-slate-600">
-<span id="label-dp-base">Subtotal DP Dasar</span>
+<span>Subtotal DP Dasar</span>
 <span id="summary-dp-base" class="font-semibold text-slate-800">Rp 0</span>
 </div>
 <div id="qris-fee-row" class="hidden flex justify-between text-blue-700 text-xs sm:text-sm">
@@ -204,11 +188,11 @@ DP 1 (Cicilan)
 <span id="summary-qris-fee" class="font-bold">Rp 0</span>
 </div>
 <div class="flex justify-between text-slate-600">
-<span>Sisa Setelah DP Ini</span>
+<span>Sisa Pelunasan (Saat Tiba di WH Indo)</span>
 <span id="summary-rem" class="font-medium text-slate-500">Rp 0</span>
 </div>
 <div class="flex justify-between items-center pt-2.5 border-t border-slate-100">
-<span id="label-dp-final" class="font-bold text-slate-900">Total DP Dibayar Sekarang</span>
+<span class="font-bold text-slate-900">Total DP Dibayar Sekarang</span>
 <span id="summary-dp" class="text-xl font-extrabold text-blue-600">Rp 0</span>
 </div>
 </div>
@@ -354,10 +338,6 @@ Salin Kode
 <span id="done-payment" class="font-semibold text-slate-900">-</span>
 </div>
 <div class="flex justify-between">
-<span class="text-slate-500">Skema DP</span>
-<span id="done-scheme" class="font-semibold text-slate-900">-</span>
-</div>
-<div class="flex justify-between">
 <span class="text-slate-500">Total DP</span>
 <span id="done-dp" class="font-bold text-blue-700">Rp 0</span>
 </div>
@@ -439,7 +419,6 @@ id: 'almost-blue-snow-flip-camera',
 nama: 'ALMOST BLUE SNOW FLIP DIGITAL CAMERA',
 harga: 245000,
 dp: 180000,
-dp1: 180000,
 berat: '100g',
 pakaiMember: true,
 member: VARIASI_CAMERA
@@ -458,7 +437,6 @@ cartQty[p.id + '__' + m] = 0;
 }
 });
 
-let dpScheme = 'full'; // 'full' | 'dp1'
 let selectedProofFile = null;
 
 const formatIDR = function(num) {
@@ -467,34 +445,6 @@ return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 
 function getActivePoTitle() {
 return (INFO_PO.judulPO && String(INFO_PO.judulPO).trim()) || INFO_PO.namaTabSheet || 'PO ByCimo';
-}
-
-function getItemUnitDP(product) {
-if (dpScheme === 'dp1' && typeof product.dp1 === 'number') {
-return product.dp1;
-}
-return product.dp;
-}
-
-function getSchemeLabel() {
-return dpScheme === 'dp1' ? 'DP 1 (Cicilan)' : 'DP Penuh';
-}
-
-function setDpScheme(scheme) {
-dpScheme = scheme === 'dp1' ? 'dp1' : 'full';
-const btnFull = document.getElementById('btn-dp-full');
-const btnDp1 = document.getElementById('btn-dp-1');
-
-if (dpScheme === 'dp1') {
-btnDp1.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer';
-btnFull.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer';
-} else {
-btnFull.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer';
-btnDp1.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer';
-}
-
-renderCatalog();
-updateSummary();
 }
 
 function calculateDPBreakdown(baseDP, paymentMethod) {
@@ -528,8 +478,6 @@ const container = document.getElementById('catalog-list');
 if (!container) return;
 
 container.innerHTML = DAFTAR_PRODUK.map(function(p) {
-const unitDP = getItemUnitDP(p);
-const dpBadgeLabel = dpScheme === 'dp1' ? 'DP 1' : 'DP';
 const weightBadge = (p.berat && p.berat !== '-')
 ? '<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">Est. ' + p.berat + '</span>'
 : '';
@@ -538,7 +486,7 @@ const priceMetaHtml =
 '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
 '<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + '</span>' +
 '<span class="text-slate-300">•</span>' +
-'<span class="text-blue-700 font-bold">' + dpBadgeLabel + ': ' + formatIDR(unitDP) + ' / pcs</span>' +
+'<span class="text-blue-700 font-bold">DP: ' + formatIDR(p.dp) + ' / pcs</span>' +
 '</div>';
 
 if (!p.pakaiMember) {
@@ -615,7 +563,6 @@ updateSummary();
 function getSelectedLines() {
 const lines = [];
 DAFTAR_PRODUK.forEach(function(p) {
-const unitDP = getItemUnitDP(p);
 if (!p.pakaiMember) {
 const q = cartQty[p.id] || 0;
 if (q > 0) {
@@ -623,7 +570,7 @@ lines.push({
 label: q + 'x ' + p.nama,
 qty: q,
 fullSubtotal: p.harga * q,
-dpSubtotal: unitDP * q
+dpSubtotal: p.dp * q
 });
 }
 } else {
@@ -634,7 +581,7 @@ lines.push({
 label: q + 'x ' + p.nama + ' (' + mName + ')',
 qty: q,
 fullSubtotal: p.harga * q,
-dpSubtotal: unitDP * q
+dpSubtotal: p.dp * q
 });
 }
 });
@@ -648,7 +595,6 @@ const lines = getSelectedLines();
 const payment = document.getElementById('cust-payment').value;
 const summaryBox = document.getElementById('summary-items');
 const feeRow = document.getElementById('qris-fee-row');
-const dpTag = dpScheme === 'dp1' ? 'DP 1' : 'DP';
 
 if (lines.length === 0) {
 summaryBox.innerHTML = '<p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>';
@@ -669,7 +615,7 @@ baseDP += item.dpSubtotal;
 return (
 '<div class="flex justify-between items-center text-xs sm:text-sm">' +
 '<span class="text-slate-800 font-medium">' + item.label + '</span>' +
-'<span class="text-slate-500">' + dpTag + ' ' + formatIDR(item.dpSubtotal) + '</span>' +
+'<span class="text-slate-500">DP ' + formatIDR(item.dpSubtotal) + '</span>' +
 '</div>'
 );
 }).join('');
@@ -727,10 +673,9 @@ reader.readAsDataURL(file);
 
 function buildWAText(code, name, email, wa, social, items, totalDP, qrisFee, payment) {
 const poTitle = getActivePoTitle();
-const schemeLabel = getSchemeLabel();
 const dpLine = qrisFee > 0
-? 'Total ' + schemeLabel + ': ' + formatIDR(totalDP) + ' (termasuk biaya QRIS +0.3%: ' + formatIDR(qrisFee) + ')'
-: 'Total ' + schemeLabel + ': ' + formatIDR(totalDP);
+? 'Total DP: ' + formatIDR(totalDP) + ' (termasuk biaya QRIS +0.3%: ' + formatIDR(qrisFee) + ')'
+: 'Total DP: ' + formatIDR(totalDP);
 
 return [
 'Halo ByCimo! Saya sudah submit order PO (' + poTitle + '):',
@@ -741,7 +686,6 @@ return [
 'Username: ' + social,
 'Pesanan:',
 items.map(function(s) { return '• ' + s; }).join('\n'),
-'Skema: ' + schemeLabel,
 dpLine,
 'Metode Bayar: ' + payment
 ].join('\n');
@@ -785,7 +729,6 @@ const calc = calculateDPBreakdown(baseDP, payment);
 const itemStrings = lines.map(function(l) { return l.label; });
 const orderCode = (INFO_PO.prefixKode || 'PO-') + String(Date.now()).slice(-4);
 const poTitle = getActivePoTitle();
-const schemeLabel = getSchemeLabel();
 
 btn.disabled = true;
 btn.textContent = 'Mengirim order...';
@@ -800,7 +743,6 @@ body: JSON.stringify({
 sheetName: INFO_PO.namaTabSheet,
 orderPrefix: INFO_PO.prefixKode,
 poTitle: poTitle,
-dpScheme: schemeLabel,
 waGroupUrl: WA_GROUP_URL,
 code: orderCode,
 name: name,
@@ -829,7 +771,6 @@ document.getElementById('done-code').textContent = orderCode;
 document.getElementById('done-name').textContent = name + ' (' + social + ')';
 document.getElementById('done-email').textContent = email;
 document.getElementById('done-payment').textContent = payment;
-document.getElementById('done-scheme').textContent = schemeLabel;
 document.getElementById('done-dp').textContent = calc.qrisFee > 0
 ? formatIDR(calc.finalDP) + ' (incl. QRIS +0.3% ' + formatIDR(calc.qrisFee) + ')'
 : formatIDR(calc.finalDP);
@@ -862,7 +803,8 @@ Object.keys(cartQty).forEach(function(k) { cartQty[k] = 0; });
 selectedProofFile = null;
 document.getElementById('proof-file').value = '';
 document.getElementById('proof-preview-box').classList.add('hidden');
-setDpScheme('full');
+renderCatalog();
+updateSummary();
 document.getElementById('view-done').classList.add('hidden');
 document.getElementById('view-order').classList.remove('hidden');
 }
