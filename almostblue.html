@@ -413,6 +413,11 @@ const VARIASI_CAMERA = [
 'DAILY CHECK PINK WHITE'
 ];
 
+// Masukkan nama variasi yang SOLD di sini (pakai tanda kutip & koma)
+// Contoh: 'MILKY WAY BLUE BLACK',
+const SOLD_VARIASI = [
+];
+
 const DAFTAR_PRODUK = [
 {
 id: 'almost-blue-snow-flip-camera',
@@ -442,6 +447,12 @@ let selectedProofFile = null;
 const formatIDR = function(num) {
 return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 };
+
+function isSoldVariation(mName) {
+return SOLD_VARIASI.some(function(s) {
+return String(s).trim().toUpperCase() === String(mName).trim().toUpperCase();
+});
+}
 
 function getActivePoTitle() {
 return (INFO_PO.judulPO && String(INFO_PO.judulPO).trim()) || INFO_PO.namaTabSheet || 'PO ByCimo';
@@ -517,8 +528,26 @@ return acc + (cartQty[p.id + '__' + m] || 0);
 }, 0);
 
 const memberCards = members.map(function(mName) {
+const sold = isSoldVariation(mName);
 const key = p.id + '__' + mName;
-const mq = cartQty[key] || 0;
+const mq = sold ? 0 : (cartQty[key] || 0);
+
+if (sold) {
+return (
+'<div class="flex items-center justify-between bg-slate-100/80 border border-slate-200 rounded-xl px-3.5 py-2.5 opacity-70">' +
+'<div>' +
+'<span class="text-xs font-bold text-slate-400 line-through block">' + mName + '</span>' +
+'<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded inline-block mt-0.5">SOLD</span>' +
+'</div>' +
+'<div class="flex items-center gap-2">' +
+'<button type="button" disabled class="w-7 h-7 rounded-lg bg-slate-200/70 border border-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed">−</button>' +
+'<span class="w-6 text-center font-bold text-xs text-slate-400">0</span>' +
+'<button type="button" disabled class="w-7 h-7 rounded-lg bg-slate-200/70 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed">+</button>' +
+'</div>' +
+'</div>'
+);
+}
+
 return (
 '<div class="flex items-center justify-between bg-slate-50/90 border ' + (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200') + ' rounded-xl px-3.5 py-2.5">' +
 '<div>' +
@@ -555,6 +584,10 @@ memberCards +
 }
 
 function updateQty(key, delta) {
+if (key.indexOf('__') !== -1) {
+const varName = key.split('__')[1];
+if (isSoldVariation(varName) && delta > 0) return;
+}
 cartQty[key] = Math.max(0, (cartQty[key] || 0) + delta);
 renderCatalog();
 updateSummary();
@@ -575,6 +608,7 @@ dpSubtotal: p.dp * q
 }
 } else {
 (p.member || []).forEach(function(mName) {
+if (isSoldVariation(mName)) return;
 const q = cartQty[p.id + '__' + mName] || 0;
 if (q > 0) {
 lines.push({
