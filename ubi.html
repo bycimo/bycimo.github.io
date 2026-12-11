@@ -185,7 +185,7 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 DP (Rp 3.000 / pcs)
 </button>
 <button type="button" id="btn-scheme-full" onclick="setPaymentScheme('full')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer">
-Full Payment (Rp 10.000 / pcs)
+Full Payment (Rp 12.000 / pcs)
 </button>
 </div>
 </div>
@@ -435,7 +435,7 @@ const DAFTAR_PRODUK = [
 {
 id: 'keyring-ubi-cilembu-mark',
 nama: 'KEYRING UBI CILEMBU MARK',
-harga: 10000,
+harga: 12000,
 dp: 3000,
 berat: 'Est. China 1 Bulan',
 pakaiMember: false,
@@ -504,7 +504,7 @@ updateSummary();
 function calculatePaymentBreakdown(baseAmount, paymentMethod) {
 const cleanBase = Math.max(0, Number(baseAmount || 0));
 const isQRIS = String(paymentMethod || '').toUpperCase().includes('QRIS');
-const qrisFee = (isQRIS && cleanBase > 100000) ? Math.round(cleanBase * 0.003) : 0;
+const qrisFee = (isQRIS && cleanBase > 12000) ? Math.round(cleanBase * 0.003) : 0;
 return {
 baseAmount: cleanBase,
 qrisFee: qrisFee,
