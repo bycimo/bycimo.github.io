@@ -1,14 +1,9 @@
-aku mau bikin web baru tampilan persis kaya gini https://bycimo.github.io/almostblue.html tapi karna ini PO DAISO MAGSAFE CARD WALLET (MUAT UNTUK PC / BANK CARD)
- 
-
-harga 55.000  dp 25.000 tolong bikin pilihan DP dan Full payment yaa
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ByCimo — OPEN PO KEYRING UBI CILEMBU MARK</title>
+<title>ByCimo — OPEN PO DAISO MAGSAFE CARD WALLET (MUAT UNTUK PC / BANK CARD)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -70,7 +65,7 @@ ONLINE PRE-ORDER
 <span id="banner-release" class="text-xs font-medium text-slate-500"></span>
 </div>
 <h1 id="banner-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
-OPEN PO KEYRING UBI CILEMBU MARK
+OPEN PO DAISO MAGSAFE CARD WALLET (MUAT UNTUK PC / BANK CARD)
 </h1>
 <p id="banner-desc" class="text-sm text-slate-600 leading-relaxed">
 </p>
@@ -81,13 +76,6 @@ OPEN PO KEYRING UBI CILEMBU MARK
 <div class="font-extrabold text-red-700">
 ⚠️FORM INI HANYA UNTUK YANG SUDAH FIX ORDER
 </div>
-
-<p class="font-bold text-slate-900">
-HARAP MAKLUM APABILA ADA SEDIKIT PERBEDAAN WARNA/BENTUK KARENA PRODUKSI DAN BARANG DIKIRIM DARI CHINA ESTIMASI 1 BULAN
-</p>
-
-<p id="promo-banner-tnc" class="font-semibold text-blue-800 bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs">
-</p>
 
 <p class="font-bold text-slate-900">
 HARGA YANG DIBERIKAN SUDAH BERSIH INA (SESUAI ESTIMASI BERAT + RATE SHIPPING TAX) APABILA RATE SHIPTAX ATAU BERAT ESTIMASI TIDAK SESUAI DAN LEBIH MAHAL MAKA HARGA BARANG AKAN NAIK WALAUPUN SUDAH DIINFO FIX PRICE DIAWAL
@@ -125,9 +113,9 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 
 <!-- 1. Pilih Item & Kuantitas -->
 <div class="space-y-3">
-<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center justify-between">
 <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">1. Pilih Item & Jumlah</h2>
-<span id="discount-status-pill" class="text-xs font-semibold text-slate-500">Qty 1: Rp 12.000 • Qty ≥ 2: Rp 10.000/pcs</span>
+<span class="text-xs text-slate-500">Bisa pilih lebih dari 1 pcs</span>
 </div>
 
 <div id="catalog-list" class="grid gap-3"></div>
@@ -186,14 +174,14 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2">
 <div class="flex items-center justify-between gap-2">
 <span class="text-xs font-bold text-slate-900">Pilih Skema Pembayaran</span>
-<span class="text-[11px] text-slate-500">DP tetap Rp 3.000 / pcs</span>
+<span class="text-[11px] text-slate-500">DP Rp 25.000 / pcs • Full Rp 55.000 / pcs</span>
 </div>
 <div class="grid grid-cols-2 gap-2">
 <button type="button" id="btn-scheme-dp" onclick="setPaymentScheme('dp')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer">
-DP (Rp 3.000 / pcs)
+DP (Rp 25.000 / pcs)
 </button>
 <button type="button" id="btn-scheme-full" onclick="setPaymentScheme('full')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer">
-Full Payment
+Full Payment (Rp 55.000 / pcs)
 </button>
 </div>
 </div>
@@ -203,14 +191,6 @@ Full Payment
 </div>
 
 <div class="space-y-1.5 text-sm">
-<div class="flex justify-between text-slate-600">
-<span>Subtotal Harga Normal (Rp 12.000/pcs)</span>
-<span id="summary-subtotal-before" class="font-medium text-slate-700">Rp 0</span>
-</div>
-<div id="discount-row" class="hidden flex justify-between text-emerald-700 text-xs sm:text-sm">
-<span id="discount-label">Promo Qty ≥ 2 (Rp 10.000/pcs)</span>
-<span id="summary-discount" class="font-bold">-Rp 0</span>
-</div>
 <div class="flex justify-between text-slate-600">
 <span>Total Harga Bersih</span>
 <span id="summary-full" class="font-semibold text-slate-800">Rp 0</span>
@@ -433,17 +413,13 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbydvVTQSF5f9cey
 const WA_GROUP_URL = 'https://chat.whatsapp.com/FF04WS5heXD0SdDiFcusH4';
 const WA_ADMIN_NUMBER = '6285810117201';
 
-// Aturan harga otomatis berdasarkan jumlah (qty)
-const DISKON_MIN_QTY = 2;
-const HARGA_PROMO_PER_PCS = 10000;
-
 const INFO_PO = {
 badge: 'ONLINE PRE-ORDER',
-rilis: 'Ship from China • Est. 1 Bulan',
-judulPO: 'OPEN PO KEYRING UBI CILEMBU MARK',
-deskripsi: 'Harap maklum apabila ada sedikit perbedaan warna/bentuk karena produksi dan barang dikirim dari China estimasi 1 bulan.',
-prefixKode: 'PO-UBI-',
-namaTabSheet: 'KEYRING-UBI-MARK',
+rilis: 'Daiso • Muat untuk PC / Bank Card',
+judulPO: 'OPEN PO DAISO MAGSAFE CARD WALLET (MUAT UNTUK PC / BANK CARD)',
+deskripsi: 'Pre-order Daiso MagSafe Card Wallet yang muat untuk photocard (PC) maupun bank card. Harga Rp 55.000, DP Rp 25.000 (bisa pilih DP atau Full Payment).',
+prefixKode: 'PO-DAISO-',
+namaTabSheet: 'DAISO-MAGSAFE-WALLET',
 gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
 };
 
@@ -453,11 +429,11 @@ const SOLD_VARIASI = [
 
 const DAFTAR_PRODUK = [
 {
-id: 'keyring-ubi-cilembu-mark',
-nama: 'KEYRING UBI CILEMBU MARK',
-harga: 12000,
-dp: 3000,
-berat: 'Est. China 1 Bulan',
+id: 'daiso-magsafe-card-wallet',
+nama: 'DAISO MAGSAFE CARD WALLET (MUAT UNTUK PC / BANK CARD)',
+harga: 55000,
+dp: 25000,
+berat: 'Muat PC / Bank Card',
 pakaiMember: false,
 member: []
 }
@@ -492,25 +468,12 @@ function getActivePoTitle() {
 return (INFO_PO.judulPO && String(INFO_PO.judulPO).trim()) || INFO_PO.namaTabSheet || 'PO ByCimo';
 }
 
-function getTotalSelectedQty() {
-return Object.keys(cartQty).reduce(function(sum, k) {
-if (k.indexOf('__') !== -1) {
-const varName = k.split('__')[1];
-if (isSoldVariation(varName)) return sum;
-}
-return sum + (cartQty[k] || 0);
-}, 0);
-}
-
-function getEffectiveUnitPrice(basePrice, totalQty) {
-if (totalQty >= DISKON_MIN_QTY && HARGA_PROMO_PER_PCS > 0) {
-return HARGA_PROMO_PER_PCS;
-}
-return basePrice;
-}
-
 function getSchemeLabel() {
 return paymentScheme === 'full' ? 'Full Payment' : 'DP';
+}
+
+function getUnitPay(p) {
+return paymentScheme === 'full' ? p.harga : p.dp;
 }
 
 function setPaymentScheme(scheme) {
@@ -555,10 +518,6 @@ document.getElementById('banner-title').textContent = poTitle;
 document.getElementById('banner-desc').textContent = INFO_PO.deskripsi || '';
 document.getElementById('done-heading').textContent = 'Pesanan ' + poTitle + ' Kamu Sudah Berhasil Masuk!';
 
-document.getElementById('promo-banner-tnc').textContent =
-'✨ HARGA NORMAL ' + formatIDR(12000) + '/pcs • BELI MINIMAL ' + DISKON_MIN_QTY +
-' PCS OTOMATIS JADI ' + formatIDR(HARGA_PROMO_PER_PCS) + '/pcs (DP TETAP ' + formatIDR(3000) + '/pcs)';
-
 const qrisSrc = INFO_PO.gambarQRIS || 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg';
 document.getElementById('qris-img').src = qrisSrc;
 document.getElementById('qris-download').href = qrisSrc;
@@ -568,39 +527,18 @@ function renderCatalog() {
 const container = document.getElementById('catalog-list');
 if (!container) return;
 
-const totalQty = getTotalSelectedQty();
-const isDiscountActive = totalQty >= DISKON_MIN_QTY;
-
-const pillEl = document.getElementById('discount-status-pill');
-if (pillEl) {
-if (isDiscountActive) {
-pillEl.textContent = '✓ Aktif: Harga ' + formatIDR(HARGA_PROMO_PER_PCS) + '/pcs (' + totalQty + ' pcs)';
-pillEl.className = 'text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full';
-} else {
-pillEl.textContent = 'Qty 1: ' + formatIDR(12000) + '/pcs • Qty ≥ ' + DISKON_MIN_QTY + ': ' + formatIDR(HARGA_PROMO_PER_PCS) + '/pcs';
-pillEl.className = 'text-xs font-semibold text-slate-500';
-}
-}
-
 container.innerHTML = DAFTAR_PRODUK.map(function(p) {
-const unitHarga = getEffectiveUnitPrice(p.harga, totalQty);
-const unitPay = paymentScheme === 'full' ? unitHarga : p.dp;
-
+const unitPay = getUnitPay(p);
 const weightBadge = (p.berat && p.berat !== '-')
 ? '<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">' + p.berat + '</span>'
 : '';
 
-const hargaHtml = isDiscountActive
-? '<span class="text-slate-400 line-through">' + formatIDR(p.harga) + '</span> ' +
-'<span class="text-emerald-700 font-extrabold">' + formatIDR(unitHarga) + ' / pcs</span>'
-: '<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(unitHarga) + ' / pcs</span>';
-
 const priceMetaHtml =
 '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
-hargaHtml +
+'<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + '</span>' +
 '<span class="text-slate-300">•</span>' +
 '<span class="text-blue-700 font-bold">' + (paymentScheme === 'full' ? 'Full' : 'DP') + ': ' + formatIDR(unitPay) + ' / pcs</span>' +
-'<span class="text-[11px] text-slate-500">(DP tetap ' + formatIDR(p.dp) + '/pcs)</span>' +
+'<span class="text-[11px] text-slate-500">(DP: ' + formatIDR(p.dp) + ' • Full: ' + formatIDR(p.harga) + ')</span>' +
 '</div>';
 
 if (!p.pakaiMember) {
@@ -697,21 +635,16 @@ updateSummary();
 }
 
 function getSelectedLines() {
-const totalQty = getTotalSelectedQty();
 const lines = [];
-
 DAFTAR_PRODUK.forEach(function(p) {
-const unitHarga = getEffectiveUnitPrice(p.harga, totalQty);
-const unitPay = paymentScheme === 'full' ? unitHarga : p.dp;
-
+const unitPay = getUnitPay(p);
 if (!p.pakaiMember) {
 const q = cartQty[p.id] || 0;
 if (q > 0) {
 lines.push({
 label: q + 'x ' + p.nama,
 qty: q,
-normalSubtotal: p.harga * q,
-discountedSubtotal: unitHarga * q,
+fullSubtotal: p.harga * q,
 paySubtotal: unitPay * q
 });
 }
@@ -723,46 +656,38 @@ if (q > 0) {
 lines.push({
 label: q + 'x ' + p.nama + ' (' + mName + ')',
 qty: q,
-normalSubtotal: p.harga * q,
-discountedSubtotal: unitHarga * q,
+fullSubtotal: p.harga * q,
 paySubtotal: unitPay * q
 });
 }
 });
 }
 });
-
 return lines;
 }
 
 function updateSummary() {
 const lines = getSelectedLines();
-const totalQty = getTotalSelectedQty();
 const payment = document.getElementById('cust-payment').value;
 const summaryBox = document.getElementById('summary-items');
 const feeRow = document.getElementById('qris-fee-row');
-const discountRow = document.getElementById('discount-row');
 const payTag = paymentScheme === 'full' ? 'Full' : 'DP';
 
 if (lines.length === 0) {
 summaryBox.innerHTML = '<p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>';
-document.getElementById('summary-subtotal-before').textContent = 'Rp 0';
 document.getElementById('summary-full').textContent = 'Rp 0';
 document.getElementById('summary-dp-base').textContent = 'Rp 0';
 document.getElementById('summary-rem').textContent = 'Rp 0';
 document.getElementById('summary-dp').textContent = 'Rp 0';
-discountRow.classList.add('hidden');
 feeRow.classList.add('hidden');
 return;
 }
 
-let normalTotal = 0;
-let finalFullTotal = 0;
+let totalFull = 0;
 let basePay = 0;
 
 summaryBox.innerHTML = lines.map(function(item) {
-normalTotal += item.normalSubtotal;
-finalFullTotal += item.discountedSubtotal;
+totalFull += item.fullSubtotal;
 basePay += item.paySubtotal;
 return (
 '<div class="flex justify-between items-center text-xs sm:text-sm">' +
@@ -772,23 +697,11 @@ return (
 );
 }).join('');
 
-const discountAmount = Math.max(0, normalTotal - finalFullTotal);
-document.getElementById('summary-subtotal-before').textContent = formatIDR(normalTotal);
-
-if (discountAmount > 0 && totalQty >= DISKON_MIN_QTY) {
-document.getElementById('discount-label').textContent =
-'Promo Qty ≥ ' + DISKON_MIN_QTY + ' (' + formatIDR(HARGA_PROMO_PER_PCS) + '/pcs)';
-document.getElementById('summary-discount').textContent = '-' + formatIDR(discountAmount);
-discountRow.classList.remove('hidden');
-} else {
-discountRow.classList.add('hidden');
-}
-
 const calc = calculatePaymentBreakdown(basePay, payment);
 
-document.getElementById('summary-full').textContent = formatIDR(finalFullTotal);
+document.getElementById('summary-full').textContent = formatIDR(totalFull);
 document.getElementById('summary-dp-base').textContent = formatIDR(calc.baseAmount);
-document.getElementById('summary-rem').textContent = formatIDR(Math.max(0, finalFullTotal - calc.baseAmount));
+document.getElementById('summary-rem').textContent = formatIDR(Math.max(0, totalFull - calc.baseAmount));
 document.getElementById('summary-dp').textContent = formatIDR(calc.finalAmount);
 
 if (calc.qrisFee > 0) {
@@ -835,14 +748,14 @@ previewBox.classList.remove('hidden');
 reader.readAsDataURL(file);
 }
 
-function buildWAText(code, name, email, wa, social, items, totalPaid, qrisFee, payment, discountAmount) {
+function buildWAText(code, name, email, wa, social, items, totalPaid, qrisFee, payment) {
 const poTitle = getActivePoTitle();
 const schemeLabel = getSchemeLabel();
 const paidLine = qrisFee > 0
 ? 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPaid) + ' (termasuk biaya QRIS +0.3%: ' + formatIDR(qrisFee) + ')'
 : 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPaid);
 
-const lines = [
+return [
 'Halo ByCimo! Saya sudah submit order PO (' + poTitle + '):',
 'Kode Order: ' + code,
 'Nama: ' + name,
@@ -851,17 +764,10 @@ const lines = [
 'Username: ' + social,
 'Pesanan:',
 items.map(function(s) { return '• ' + s; }).join('\n'),
-'Skema: ' + schemeLabel
-];
-
-if (discountAmount > 0) {
-lines.push('Promo Qty ≥ ' + DISKON_MIN_QTY + ' (' + formatIDR(HARGA_PROMO_PER_PCS) + '/pcs): hemat ' + formatIDR(discountAmount));
-}
-
-lines.push(paidLine);
-lines.push('Metode Bayar: ' + payment);
-
-return lines.join('\n');
+'Skema: ' + schemeLabel,
+paidLine,
+'Metode Bayar: ' + payment
+].join('\n');
 }
 
 function buildWaAdminUrl(waText) {
@@ -878,7 +784,6 @@ const note = document.getElementById('cust-note').value.trim();
 const errEl = document.getElementById('error-msg');
 const btn = document.getElementById('btn-submit-order');
 const lines = getSelectedLines();
-const totalQty = getTotalSelectedQty();
 
 if (lines.length === 0) {
 errEl.textContent = 'Pilih minimal 1 item terlebih dahulu.';
@@ -897,14 +802,11 @@ return;
 }
 
 errEl.classList.add('hidden');
-const normalTotal = lines.reduce(function(sum, l) { return sum + l.normalSubtotal; }, 0);
-const totalFull = lines.reduce(function(sum, l) { return sum + l.discountedSubtotal; }, 0);
-const discountAmount = Math.max(0, normalTotal - totalFull);
+const totalFull = lines.reduce(function(sum, l) { return sum + l.fullSubtotal; }, 0);
 const basePay = lines.reduce(function(sum, l) { return sum + l.paySubtotal; }, 0);
 const calc = calculatePaymentBreakdown(basePay, payment);
 const schemeLabel = getSchemeLabel();
-const promoTag = totalQty >= DISKON_MIN_QTY ? ' • Promo ' + formatIDR(HARGA_PROMO_PER_PCS) + '/pcs' : '';
-const itemStrings = lines.map(function(l) { return l.label + ' [' + schemeLabel + promoTag + ']'; });
+const itemStrings = lines.map(function(l) { return l.label + ' [' + schemeLabel + ']'; });
 const orderCode = (INFO_PO.prefixKode || 'PO-') + String(Date.now()).slice(-4);
 const poTitle = getActivePoTitle();
 
@@ -922,7 +824,6 @@ sheetName: INFO_PO.namaTabSheet,
 orderPrefix: INFO_PO.prefixKode,
 poTitle: poTitle,
 dpScheme: schemeLabel,
-discountAmount: discountAmount,
 waGroupUrl: WA_GROUP_URL,
 code: orderCode,
 name: name,
@@ -944,7 +845,7 @@ proofBase64: selectedProofFile.base64
 }
 
 const waText = buildWAText(
-orderCode, name, email, wa, social, itemStrings, calc.finalAmount, calc.qrisFee, payment, discountAmount
+orderCode, name, email, wa, social, itemStrings, calc.finalAmount, calc.qrisFee, payment
 );
 
 document.getElementById('done-code').textContent = orderCode;
