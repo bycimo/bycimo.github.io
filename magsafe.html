@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ByCimo — OPEN PO DAISO MAGSAFE CARD WALLET</title>
+<title>ByCimo — OPEN PO DAISO KOREA</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -31,7 +31,7 @@ margin: 0;
 <div class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 font-extrabold text-sm text-blue-700">
 ByCimo
 </div>
-<span id="nav-po-subtitle" class="text-xs font-semibold text-slate-500 hidden sm:inline">OPEN PO DAISO MAGSAFE CARD WALLET</span>
+<span id="nav-po-subtitle" class="text-xs font-semibold text-slate-500 hidden sm:inline">OPEN PO DAISO KOREA</span>
 </div>
 
 <div class="flex items-center gap-2">
@@ -65,7 +65,7 @@ ONLINE PRE-ORDER
 <span id="banner-release" class="text-xs font-medium text-slate-500"></span>
 </div>
 <h1 id="banner-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
-OPEN PO DAISO MAGSAFE CARD WALLET
+OPEN PO DAISO KOREA
 </h1>
 <p id="banner-desc" class="text-sm text-slate-600 leading-relaxed">
 </p>
@@ -115,7 +115,7 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 <div class="space-y-3">
 <div class="flex items-center justify-between">
 <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">1. Pilih Item & Jumlah</h2>
-<span class="text-xs text-slate-500">Bisa pilih lebih dari 1 pcs</span>
+<span class="text-xs text-slate-500">Bisa pilih lebih dari 1 pcs / campur item</span>
 </div>
 
 <div id="catalog-list" class="grid gap-3"></div>
@@ -174,14 +174,14 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2">
 <div class="flex items-center justify-between gap-2">
 <span class="text-xs font-bold text-slate-900">Pilih Skema Pembayaran</span>
-<span class="text-[11px] text-slate-500">DP Rp 25.000 / pcs • Full Rp 55.000 / pcs</span>
+<span class="text-[11px] text-slate-500">DP sesuai item • Full ikut harga item</span>
 </div>
 <div class="grid grid-cols-2 gap-2">
 <button type="button" id="btn-scheme-dp" onclick="setPaymentScheme('dp')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer">
-DP (Rp 25.000 / pcs)
+DP
 </button>
 <button type="button" id="btn-scheme-full" onclick="setPaymentScheme('full')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer">
-Full Payment (Rp 55.000 / pcs)
+Full Payment
 </button>
 </div>
 </div>
@@ -415,11 +415,11 @@ const WA_ADMIN_NUMBER = '6285810117201';
 
 const INFO_PO = {
 badge: 'ONLINE PRE-ORDER',
-rilis: '',
-judulPO: 'OPEN PO DAISO MAGSAFE CARD WALLET',
-deskripsi: 'Muat untuk photocard (PC) maupun bank card. Harga Rp 55.000, DP Rp 25.000 (bisa pilih DP atau Full Payment).',
-prefixKode: 'PO-DAISO-',
-namaTabSheet: 'DAISO-MAGSAFE-WALLET',
+rilis: 'Korea',
+judulPO: 'OPEN PO DAISO KOREA',
+deskripsi: 'Daiso MagSafe Card Wallet muat untuk photocard (PC) maupun bank card, serta Better Fit Protein Shake 23gr pilihan rasa Chocolate, Mugwort, dan Coffee.',
+prefixKode: 'PO-DAISOKR-',
+namaTabSheet: 'DAISO-KOREA',
 gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
 };
 
@@ -436,6 +436,19 @@ dp: 25000,
 berat: '-',
 pakaiMember: false,
 member: []
+},
+{
+id: 'better-fit-protein-shake-23gr',
+nama: 'BETTER FIT PROTEIN SHAKE 23gr',
+harga: 45000,
+dp: 15000,
+berat: '23gr',
+pakaiMember: true,
+member: [
+'Chocolate',
+'Mugwort',
+'Coffee'
+]
 }
 ];
 // =========================================================================
@@ -614,7 +627,7 @@ weightBadge +
 '</div>' +
 priceMetaHtml +
 '</div>' +
-'<span class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Pilih jumlah</span>' +
+'<span class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Pilih rasa</span>' +
 '</div>' +
 '<div class="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">' +
 memberCards +
