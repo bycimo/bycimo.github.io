@@ -68,7 +68,7 @@ ONLINE PRE-ORDER
 OPEN PO NCT DREAM - DREAM AFTER DREAM JEWEL CASE SEALED + POB MAKESTAR
 </h1>
 <p id="banner-desc" class="text-sm text-slate-600 leading-relaxed">
-nempel
+Album sealed + POB Makestar. Pilih skema DP atau Full Payment di bagian ringkasan.
 </p>
 </div>
 
@@ -83,7 +83,7 @@ ALBUM SEALED X VIDEO CALL FANSIGN EVENT (POB MAKESTAR). PENGIRIMAN DARI WEBSITE 
 </p>
 
 <p class="font-bold text-slate-900">
-HARGA YANG DIBERIKAN SUDAH BERSIH INA (SESUAI ESTIMASI BERAT + RATE SHIPPING TAX). APABILA RATE SHIPTAX ATAU BERAT AKTUAL TIDAK SESUAI DAN LEBIH MAHAL MAKA HARGA BARANG AKAN NAIK WALAUPUN SUDAH DIINFO FIX PRICE DIAWAL
+HARGA YANG DIBERIKAN SUDAH BERSIH INA. APABILA TERJADI PERUBAHAN BIAYA PENGIRIMAN ATAU BERAT AKTUAL DARI PIHAK PENGIRIMAN MAKA HARGA AKAN DISESUAIKAN
 </p>
 
 <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-2.5 text-xs text-slate-700">
@@ -119,7 +119,8 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 <!-- 1. Pilih Item & Kuantitas -->
 <div class="space-y-3">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">1. Pilih Item & Jumlah</h2>
+<h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">1. Pilih Item & Jumlah (Price List)</h2>
+<span class="text-xs text-slate-500">PL sudah termasuk estimasi bersih INA</span>
 </div>
 
 <div id="catalog-list" class="grid gap-3"></div>
@@ -421,13 +422,12 @@ const INFO_PO = {
 badge: 'ONLINE PRE-ORDER',
 rilis: 'Makestar Video Call Fansign • ETA INA: Jan / Feb',
 judulPO: 'OPEN PO NCT DREAM - DREAM AFTER DREAM JEWEL CASE SEALED + POB MAKESTAR',
-deskripsi: 
+deskripsi: 'Album sealed + POB Makestar. Pilih skema DP atau Full Payment di bagian ringkasan.',
 prefixKode: 'PO-DREAM-MS-',
 namaTabSheet: 'NCTDREAM-JEWEL-MAKESTAR',
 gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
 };
 
-// Kuota tersembunyi di balik layar (tidak ditampilkan ke customer)
 const MAX_QUOTA_PER_MEMBER = 23;
 const TOTAL_POB_POOL = 143;
 
@@ -436,7 +436,6 @@ const ADDON_POB_PROD_ID = 'nct-dream-jewel-pob-addon';
 const SET_ONLY_PROD_ID = 'nct-dream-jewel-set';
 const SET_POB_PROD_ID = 'nct-dream-jewel-set-pob';
 
-// Masukkan nama variasi yang SOLD manual di sini (jika ada)
 const SOLD_VARIASI = [];
 
 const DAFTAR_PRODUK = [
@@ -453,7 +452,8 @@ member: ['RENJUN', 'JENO', 'HAECHAN', 'JAEMIN', 'CHENLE', 'JISUNG']
 id: ADDON_POB_PROD_ID,
 nama: 'ADD-ON POB RANDOM (Satuan)',
 harga: 15000,
-dp: 15000, // Tanpa DP (wajib Full Payment)
+dp: 15000,
+berat: 'Full Payment',
 pakaiMember: false,
 member: []
 },
@@ -667,7 +667,7 @@ function getSchemeLabel() {
 }
 
 function getUnitPay(p) {
-  if (p.id === ADDON_POB_PROD_ID) return p.harga; // Add-on POB selalu Full Payment (tanpa DP)
+  if (p.id === ADDON_POB_PROD_ID) return p.harga;
   return paymentScheme === 'full' ? p.harga : p.dp;
 }
 
@@ -731,28 +731,24 @@ function renderCatalog() {
 
     const priceMetaHtml = isNoDpAddon
       ? '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
-        '<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + ' / pcs</span>' +
+        '<span class="text-slate-700 font-semibold">PL: ' + formatIDR(p.harga) + ' / pcs</span>' +
         '<span class="text-slate-300">•</span>' +
         '<span class="text-blue-700 font-bold">Full Payment: ' + formatIDR(p.harga) + ' / pcs</span>' +
         '<span class="text-[11px] text-slate-500">(Tanpa DP)</span>' +
         '</div>'
       : '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
-        '<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + ' / pcs</span>' +
+        '<span class="text-slate-700 font-semibold">PL: ' + formatIDR(p.harga) + ' / pcs</span>' +
         '<span class="text-slate-300">•</span>' +
         '<span class="text-blue-700 font-bold">' + (paymentScheme === 'full' ? 'Full' : 'DP') + ': ' + formatIDR(unitPay) + ' / pcs</span>' +
-        '<span class="text-[11px] text-slate-500">(DP: ' + formatIDR(p.dp) + ' • Full: ' + formatIDR(p.harga) + ')</span>' +
+        '<span class="text-[11px] text-slate-500">(DP: ' + formatIDR(p.dp) + ')</span>' +
         '</div>';
 
     if (!p.pakaiMember) {
       const sold = isProductSold(p.id);
-      const isAddonLocked = p.id === ADDON_POB_PROD_ID && !sold && getSelectedSingleAlbumQty() <= 0;
       const q = sold ? 0 : (cartQty[p.id] || 0);
-      const canAddMore = !sold && !isAddonLocked && getMaxAddableQty(p.id) > 0;
-      const soldBadge = sold
-        ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">SOLD</span>'
-        : '';
-      const lockHint = isAddonLocked
-        ? '<span class="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Pilih album satuan dulu</span>'
+      const canAdd = !sold && getMaxAddableQty(p.id) > 0;
+      const extraHint = (p.id === ADDON_POB_PROD_ID && !sold && getSelectedSingleAlbumQty() === 0)
+        ? '<span class="text-[11px] text-amber-700 block mt-0.5">Pilih minimal 1 Album Jewel Satuan dulu</span>'
         : '';
 
       return (
@@ -762,15 +758,15 @@ function renderCatalog() {
         '<div class="flex flex-wrap items-center gap-2">' +
         '<h3 class="font-bold ' + (sold ? 'text-slate-400 line-through' : 'text-slate-900') + ' text-base">' + p.nama + '</h3>' +
         weightBadge +
-        soldBadge +
-        lockHint +
+        (sold ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">SOLD OUT</span>' : '') +
         '</div>' +
         priceMetaHtml +
+        extraHint +
         '</div>' +
         '<div class="flex items-center gap-2 self-end sm:self-center">' +
-        '<button type="button" onclick="updateQty(\'' + p.id + '\', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center transition cursor-pointer">−</button>' +
+        '<button type="button" ' + (sold || q <= 0 ? 'disabled' : 'onclick="updateQty(\'' + p.id + '\', -1)"') + ' class="w-8 h-8 rounded-lg ' + (sold || q <= 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer') + ' font-bold flex items-center justify-center transition">−</button>' +
         '<span class="w-8 text-center font-bold text-sm text-slate-900">' + q + '</span>' +
-        '<button type="button" ' + (canAddMore ? 'onclick="updateQty(\'' + p.id + '\', 1)" class="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center transition cursor-pointer"' : 'disabled class="w-8 h-8 rounded-lg bg-slate-200 text-slate-400 font-bold flex items-center justify-center cursor-not-allowed"') + '>+</button>' +
+        '<button type="button" ' + (!canAdd ? 'disabled' : 'onclick="updateQty(\'' + p.id + '\', 1)"') + ' class="w-8 h-8 rounded-lg ' + (!canAdd ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer') + ' font-bold flex items-center justify-center transition">+</button>' +
         '</div>' +
         '</div>' +
         '</div>'
@@ -783,37 +779,22 @@ function renderCatalog() {
     }, 0);
 
     const memberCards = members.map(function(mName) {
-      const sold = isSoldVariation(mName);
       const key = p.id + '__' + mName;
+      const sold = isSoldVariation(mName);
       const mq = sold ? 0 : (cartQty[key] || 0);
-      const canAddMore = !sold && getMaxAddableQty(key) > 0;
-
-      if (sold) {
-        return (
-          '<div class="flex items-center justify-between bg-slate-100/80 border border-slate-200 rounded-xl px-3.5 py-2.5 opacity-70">' +
-          '<div>' +
-          '<span class="text-xs font-bold text-slate-400 line-through block">' + mName + '</span>' +
-          '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded inline-block mt-0.5">SOLD</span>' +
-          '</div>' +
-          '<div class="flex items-center gap-2">' +
-          '<button type="button" disabled class="w-7 h-7 rounded-lg bg-slate-200/70 border border-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed">−</button>' +
-          '<span class="w-6 text-center font-bold text-xs text-slate-400">0</span>' +
-          '<button type="button" disabled class="w-7 h-7 rounded-lg bg-slate-200/70 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed">+</button>' +
-          '</div>' +
-          '</div>'
-        );
-      }
-
+      const canAdd = !sold && getMaxAddableQty(key) > 0;
       return (
-        '<div class="flex items-center justify-between bg-slate-50/90 border ' + (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200') + ' rounded-xl px-3.5 py-2.5">' +
+        '<div class="flex items-center justify-between ' + (sold ? 'bg-slate-100/80 opacity-70' : 'bg-slate-50/90') + ' border ' + (sold ? 'border-slate-200' : (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200')) + ' rounded-xl px-3.5 py-2.5">' +
         '<div>' +
-        '<span class="text-xs font-bold text-slate-900 block">' + mName + '</span>' +
-        '<span class="text-[11px] text-slate-500">' + (mq > 0 ? mq + ' pcs dipilih' : '0 pcs') + '</span>' +
+        '<span class="text-xs font-bold ' + (sold ? 'text-slate-400 line-through' : 'text-slate-900') + ' block">' + mName + '</span>' +
+        (sold
+          ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded inline-block mt-0.5">SOLD OUT</span>'
+          : '<span class="text-[11px] text-slate-500">' + (mq > 0 ? mq + ' pcs dipilih' : '0 pcs') + '</span>') +
         '</div>' +
         '<div class="flex items-center gap-2">' +
-        '<button type="button" onclick="updateQty(\'' + key + '\', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center transition cursor-pointer">−</button>' +
+        '<button type="button" ' + (sold || mq <= 0 ? 'disabled' : 'onclick="updateQty(\'' + key + '\', -1)"') + ' class="w-7 h-7 rounded-lg ' + (sold || mq <= 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 cursor-pointer') + ' font-bold text-xs flex items-center justify-center transition">−</button>' +
         '<span class="w-6 text-center font-bold text-xs text-slate-900">' + mq + '</span>' +
-        '<button type="button" ' + (canAddMore ? 'onclick="updateQty(\'' + key + '\', 1)" class="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer"' : 'disabled class="w-7 h-7 rounded-lg bg-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed"') + '>+</button>' +
+        '<button type="button" ' + (!canAdd ? 'disabled' : 'onclick="updateQty(\'' + key + '\', 1)"') + ' class="w-7 h-7 rounded-lg ' + (!canAdd ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer') + ' font-bold text-xs flex items-center justify-center transition">+</button>' +
         '</div>' +
         '</div>'
       );
@@ -829,7 +810,7 @@ function renderCatalog() {
       '</div>' +
       priceMetaHtml +
       '</div>' +
-      '<span class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Pilih member</span>' +
+      '<span class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Pilih jumlah per member</span>' +
       '</div>' +
       '<div class="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">' +
       memberCards +
@@ -843,11 +824,10 @@ function updateQty(key, delta) {
   if (delta > 0 && getMaxAddableQty(key) <= 0) return;
   cartQty[key] = Math.max(0, (cartQty[key] || 0) + delta);
 
-  if (delta < 0 && key.indexOf('__') !== -1) {
-    const maxAddon = Math.max(0, Math.min(remainingPobPool - ((cartQty[SET_POB_PROD_ID] || 0) * 6), getSelectedSingleAlbumQty()));
-    if ((cartQty[ADDON_POB_PROD_ID] || 0) > maxAddon) {
-      cartQty[ADDON_POB_PROD_ID] = maxAddon;
-    }
+  const curAddon = Number(cartQty[ADDON_POB_PROD_ID] || 0);
+  const maxAddon = Math.max(0, Math.min(remainingPobPool - ((cartQty[SET_POB_PROD_ID] || 0) * 6), getSelectedSingleAlbumQty()));
+  if (curAddon > maxAddon) {
+    cartQty[ADDON_POB_PROD_ID] = maxAddon;
   }
 
   renderCatalog();
@@ -858,13 +838,12 @@ function getSelectedLines() {
   const lines = [];
   DAFTAR_PRODUK.forEach(function(p) {
     const unitPay = getUnitPay(p);
-    const lineTag = p.id === ADDON_POB_PROD_ID ? 'Full Payment' : getSchemeLabel();
     if (!p.pakaiMember) {
+      if (isProductSold(p.id)) return;
       const q = cartQty[p.id] || 0;
       if (q > 0) {
         lines.push({
           label: q + 'x ' + p.nama,
-          tag: lineTag,
           qty: q,
           fullSubtotal: p.harga * q,
           paySubtotal: unitPay * q
@@ -872,12 +851,12 @@ function getSelectedLines() {
       }
     } else {
       (p.member || []).forEach(function(mName) {
+        const key = p.id + '__' + mName;
         if (isSoldVariation(mName)) return;
-        const q = cartQty[p.id + '__' + mName] || 0;
+        const q = cartQty[key] || 0;
         if (q > 0) {
           lines.push({
             label: q + 'x ' + p.nama + ' (' + mName + ')',
-            tag: lineTag,
             qty: q,
             fullSubtotal: p.harga * q,
             paySubtotal: unitPay * q
@@ -894,6 +873,7 @@ function updateSummary() {
   const payment = document.getElementById('cust-payment').value;
   const summaryBox = document.getElementById('summary-items');
   const feeRow = document.getElementById('qris-fee-row');
+  const payTag = paymentScheme === 'full' ? 'Full' : 'DP';
 
   if (lines.length === 0) {
     summaryBox.innerHTML = '<p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>';
@@ -911,11 +891,10 @@ function updateSummary() {
   summaryBox.innerHTML = lines.map(function(item) {
     totalFull += item.fullSubtotal;
     basePay += item.paySubtotal;
-    const tagShort = item.tag === 'Full Payment' ? 'Full' : 'DP';
     return (
       '<div class="flex justify-between items-center text-xs sm:text-sm">' +
       '<span class="text-slate-800 font-medium">' + item.label + '</span>' +
-      '<span class="text-slate-500">' + tagShort + ' ' + formatIDR(item.paySubtotal) + '</span>' +
+      '<span class="text-slate-500">' + payTag + ' ' + formatIDR(item.paySubtotal) + '</span>' +
       '</div>'
     );
   }).join('');
@@ -971,12 +950,12 @@ function handleProofSelected(event) {
   reader.readAsDataURL(file);
 }
 
-function buildWAText(code, name, email, wa, social, items, totalPaid, qrisFee, payment) {
+function buildWAText(code, name, email, wa, social, items, totalPay, qrisFee, payment) {
   const poTitle = getActivePoTitle();
   const schemeLabel = getSchemeLabel();
-  const paidLine = qrisFee > 0
-    ? 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPaid) + ' (termasuk biaya QRIS +0.3%: ' + formatIDR(qrisFee) + ')'
-    : 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPaid);
+  const payLine = qrisFee > 0
+    ? 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPay) + ' (termasuk biaya QRIS +0.3%: ' + formatIDR(qrisFee) + ')'
+    : 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPay);
 
   return [
     'Halo ByCimo! Saya sudah submit order (' + poTitle + '):',
@@ -987,8 +966,8 @@ function buildWAText(code, name, email, wa, social, items, totalPaid, qrisFee, p
     'Username: ' + social,
     'Pesanan:',
     items.map(function(s) { return '• ' + s; }).join('\n'),
-    'Skema: ' + schemeLabel,
-    paidLine,
+    'Skema Bayar: ' + schemeLabel,
+    payLine,
     'Metode Bayar: ' + payment
   ].join('\n');
 }
@@ -1007,11 +986,9 @@ async function submitOrder() {
   const errEl = document.getElementById('error-msg');
   const btn = document.getElementById('btn-submit-order');
 
-  await loadLiveStock();
   const lines = getSelectedLines();
-
   if (lines.length === 0) {
-    errEl.textContent = 'Pilih minimal 1 item atau pastikan variasi yang dipilih belum SOLD.';
+    errEl.textContent = 'Pilih minimal 1 item terlebih dahulu.';
     errEl.classList.remove('hidden');
     return;
   }
@@ -1031,7 +1008,7 @@ async function submitOrder() {
   const basePay = lines.reduce(function(sum, l) { return sum + l.paySubtotal; }, 0);
   const calc = calculatePaymentBreakdown(basePay, payment);
   const schemeLabel = getSchemeLabel();
-  const itemStrings = lines.map(function(l) { return l.label + ' [' + l.tag + ']'; });
+  const itemStrings = lines.map(function(l) { return l.label; });
   const orderCode = (INFO_PO.prefixKode || 'PO-') + String(Date.now()).slice(-4);
   const poTitle = getActivePoTitle();
 
@@ -1086,8 +1063,6 @@ async function submitOrder() {
     document.getElementById('wa-preview').textContent = waText;
     document.getElementById('btn-konfirmasi-wa').href = buildWaAdminUrl(waText);
 
-    await loadLiveStock();
-
     document.getElementById('view-order').classList.add('hidden');
     document.getElementById('view-done').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1114,7 +1089,6 @@ function resetOrderForm() {
   document.getElementById('proof-file').value = '';
   document.getElementById('proof-preview-box').classList.add('hidden');
   setPaymentScheme('dp');
-  loadLiveStock();
   document.getElementById('view-done').classList.add('hidden');
   document.getElementById('view-order').classList.remove('hidden');
 }
