@@ -541,9 +541,7 @@ function isProductSold(prodId) {
   if (manual) return true;
   if (prodId === SET_ONLY_PROD_ID) return getSetOnlyStock() <= 0;
   if (prodId === SET_POB_PROD_ID) return getSetPobStock() <= 0;
-  if (prodId === ADDON_POB_PROD_ID) {
-    return remainingPobPool <= 0 || getSelectedSingleAlbumQty() <= 0;
-  }
+  if (prodId === ADDON_POB_PROD_ID) return remainingPobPool <= 0;
   return false;
 }
 
@@ -572,6 +570,7 @@ function getMaxAddableQty(key) {
   }
 
   if (key === ADDON_POB_PROD_ID) {
+    if (curSingleAlbum <= 0) return 0;
     const availPobAfterSet = Math.max(0, remainingPobPool - (curSetPob * 6));
     const maxByAlbum = Math.max(0, curSingleAlbum - curAddonPob);
     return Math.max(0, Math.min(availPobAfterSet, maxByAlbum));
@@ -748,10 +747,14 @@ function renderCatalog() {
 
     if (!p.pakaiMember) {
       const sold = isProductSold(p.id);
+      const isAddonLocked = p.id === ADDON_POB_PROD_ID && !sold && getSelectedSingleAlbumQty() <= 0;
       const q = sold ? 0 : (cartQty[p.id] || 0);
-      const canAddMore = getMaxAddableQty(p.id) > 0;
+      const canAddMore = !sold && !isAddonLocked && getMaxAddableQty(p.id) > 0;
       const soldBadge = sold
         ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">SOLD</span>'
+        : '';
+      const lockHint = isAddonLocked
+        ? '<span class="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Pilih album satuan dulu</span>'
         : '';
 
       return (
@@ -762,6 +765,7 @@ function renderCatalog() {
         '<h3 class="font-bold ' + (sold ? 'text-slate-400 line-through' : 'text-slate-900') + ' text-base">' + p.nama + '</h3>' +
         weightBadge +
         soldBadge +
+        lockHint +
         '</div>' +
         priceMetaHtml +
         '</div>' +
