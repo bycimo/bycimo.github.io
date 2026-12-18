@@ -68,7 +68,7 @@ SPECIAL SALE PO
 NCT DREAM - LINE FRIENDS : COZY DREAMIEZ (DISKON BATCH)
 </h1>
 <p id="banner-desc" class="text-sm text-slate-600 leading-relaxed">
-Batch diskon khusus dengan harga sudah disesuaikan dari modal lama (kurs KRW 14, EMS Rp 260k/kg, Cargo Rp 300k/kg).
+Batch harga baharu berdasarkan rate USD 18.200 (EMS Rp 260k/kg, Cargo Rp 300k/kg).
 </p>
 </div>
 
@@ -116,7 +116,7 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 <div class="space-y-3">
 <div class="flex items-center justify-between">
 <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">1. Pilih Item & Jumlah</h2>
-<span class="text-xs text-slate-500">Harga diskon aktif • Bisa campur item & member</span>
+<span class="text-xs text-slate-500">Bisa campur item & member</span>
 </div>
 
 <div id="catalog-list" class="grid gap-3"></div>
@@ -193,7 +193,7 @@ DP 1 (Cicilan)
 
 <div class="space-y-1.5 text-sm">
 <div class="flex justify-between text-slate-600">
-<span>Total Estimasi Harga Bersih (Diskon)</span>
+<span>Total Estimasi Harga Bersih</span>
 <span id="summary-full" class="font-semibold text-slate-800">Rp 0</span>
 </div>
 <div class="flex justify-between text-slate-600">
@@ -416,9 +416,9 @@ const WA_ADMIN_NUMBER = '6285810117201';
 
 const INFO_PO = {
 badge: 'SPECIAL SALE PO',
-rilis: 'Batch Diskon • Kurs KRW 14 • EMS Rp 260k/kg • Cargo Rp 300k/kg',
+rilis: 'USD Rate 18.200 • EMS Rp 260k/kg • Cargo Rp 300k/kg',
 judulPO: 'NCT DREAM - LINE FRIENDS : COZY DREAMIEZ (DISKON BATCH)',
-deskripsi: 'Harga diskon sudah disesuaikan dari modal lama dengan tetap menjaga margin aman.',
+deskripsi: 'Batch harga baharu berdasarkan rate USD 18.200 (EMS Rp 260k/kg, Cargo Rp 300k/kg).',
 prefixKode: 'PO-COZY-SALE-',
 namaTabSheet: 'COZY-DREAMIEZ-SALE',
 gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
@@ -426,123 +426,108 @@ gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris
 
 const MEMBER_DREAM = ['Haechan', 'Jeno', 'Jaemin', 'Renjun', 'Chenle', 'Jisung'];
 
+// Variasi SOLD OUT manual (mengikuti gambar: Jeno Mini Plush Keyring SOLD OUT)
+const SOLD_VARIASI = [
+'mini-plush-keyring__Jeno'
+];
+
 const DAFTAR_PRODUK = [
 {
-id: 'pajama-plush',
-nama: 'PAJAMA PLUSH',
-hargaNormal: 540000,
-harga: 534000,
-dp: 450000,
-dp1: 300000,
-berat: '200 gr',
-pakaiMember: true,
-member: MEMBER_DREAM
-},
-{
-id: 'mini-plush-keyring',
-nama: 'MINI PLUSH KEYRING',
-hargaNormal: 335000,
-harga: 328000,
-dp: 275000,
+id: 'rug',
+nama: 'RUG',
+harga: 419000,
+dp: 300000,
 dp1: 180000,
-berat: '-',
+berat: '350 gr Cargo',
 pakaiMember: true,
 member: MEMBER_DREAM
 },
 {
-id: 'resin-mobile-charm',
-nama: 'RESIN MOBILE CHARM',
-hargaNormal: 305000,
-harga: 299000,
-dp: 245000,
-dp1: 175000,
-berat: '-',
+id: 'keyring-bag',
+nama: 'COLLE KEYRING BAG',
+harga: 451000,
+dp: 350000,
+dp1: 220000,
+berat: '100 gr EMS',
+pakaiMember: true,
+member: MEMBER_DREAM
+},
+{
+id: 'figure-charm',
+nama: 'FIGURE CHARM',
+harga: 237000,
+dp: 180000,
+dp1: 110000,
+berat: '100 gr EMS',
+pakaiMember: true,
+member: MEMBER_DREAM
+},
+{
+id: 'plush-badge',
+nama: 'PLUSH EMOJI BADGE',
+harga: 178000,
+dp: 130000,
+dp1: 80000,
+berat: '100 gr EMS',
+pakaiMember: true,
+member: MEMBER_DREAM
+},
+{
+id: 'plush-pouch',
+nama: 'FLAT FUR POUCH',
+harga: 277000,
+dp: 210000,
+dp1: 130000,
+berat: '100 gr EMS',
 pakaiMember: true,
 member: MEMBER_DREAM
 },
 {
 id: 'magnet-plush',
 nama: 'MAGNET PLUSH',
-hargaNormal: 305000,
-harga: 299000,
-dp: 245000,
-dp1: 175000,
-berat: '-',
+harga: 237000,
+dp: 180000,
+dp1: 110000,
+berat: '100 gr EMS',
 pakaiMember: true,
 member: MEMBER_DREAM
 },
 {
-id: 'plush-pouch',
-nama: 'PLUSH POUCH',
-hargaNormal: 360000,
-harga: 355000,
-dp: 295000,
+id: 'mini-plush-keyring',
+nama: 'MINI PLUSH KEYRING',
+harga: 259000,
+dp: 200000,
+dp1: 120000,
+berat: '100 gr EMS',
+pakaiMember: true,
+member: MEMBER_DREAM
+},
+{
+id: 'pajama-plush',
+nama: 'PAJAMA PLUSH',
+harga: 414000,
+dp: 320000,
 dp1: 200000,
-berat: '100 gr',
-pakaiMember: true,
-member: MEMBER_DREAM
-},
-{
-id: 'plush-badge',
-nama: 'PLUSH BADGE',
-hargaNormal: 220000,
-harga: 215000,
-dp: 160000,
-dp1: 100000,
-berat: '-',
+berat: '200 gr EMS',
 pakaiMember: true,
 member: MEMBER_DREAM
 },
 {
 id: 'random-plush',
-nama: 'RANDOM PLUSH',
-hargaNormal: 275000,
-harga: 270000,
-dp: 205000,
-dp1: 145000,
-berat: '150 gr',
+nama: 'RANDOM DREAM DOLL',
+harga: 218000,
+dp: 165000,
+dp1: 100000,
+berat: '150 gr EMS',
 pakaiMember: false
-},
-{
-id: 'keyring-bag',
-nama: 'KEYRING BAG',
-hargaNormal: 600000,
-harga: 594000,
-dp: 515000,
-dp1: 380000,
-berat: '100 gr',
-pakaiMember: true,
-member: MEMBER_DREAM
-},
-{
-id: 'rug',
-nama: 'RUG',
-hargaNormal: 525000,
-harga: 519000,
-dp: 385000,
-dp1: 200000,
-berat: '350 gr',
-pakaiMember: true,
-member: MEMBER_DREAM
 },
 {
 id: 'box-tape',
 nama: 'BOX TAPE',
-hargaNormal: 180000,
-harga: 173000,
-dp: 120000,
+harga: 149000,
+dp: 110000,
 dp1: 65000,
-berat: '-',
-pakaiMember: false
-},
-{
-id: 'reusable-bag',
-nama: 'REUSABLE BAG',
-hargaNormal: 180000,
-harga: 173000,
-dp: 120000,
-dp1: 65000,
-berat: '100 gr',
+berat: '100 gr EMS',
 pakaiMember: false
 }
 ];
@@ -565,6 +550,10 @@ let selectedProofFile = null;
 const formatIDR = function(num) {
 return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 };
+
+function isSold(key) {
+return SOLD_VARIASI.indexOf(key) !== -1;
+}
 
 function getActivePoTitle() {
 return (INFO_PO.judulPO && String(INFO_PO.judulPO).trim()) || INFO_PO.namaTabSheet || 'PO ByCimo';
@@ -634,34 +623,33 @@ const dpBadgeLabel = dpScheme === 'dp1' ? 'DP 1' : 'DP';
 const weightBadge = (p.berat && p.berat !== '-')
 ? '<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">Est. ' + p.berat + '</span>'
 : '';
-const normalPriceHtml = (typeof p.hargaNormal === 'number' && p.hargaNormal > p.harga)
-? '<span class="line-through text-slate-400 mr-1.5">' + formatIDR(p.hargaNormal) + '</span>'
-: '';
 
 const priceMetaHtml =
 '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
-'<span class="text-slate-700 font-semibold">Harga Diskon: ' + normalPriceHtml + '<strong class="text-rose-600">' + formatIDR(p.harga) + '</strong></span>' +
+'<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + '</span>' +
 '<span class="text-slate-300">•</span>' +
 '<span class="text-blue-700 font-bold">' + dpBadgeLabel + ': ' + formatIDR(unitDP) + ' / pcs</span>' +
 '<span class="text-[11px] text-slate-500">(DP Penuh: ' + formatIDR(p.dp) + ' • DP 1: ' + formatIDR(p.dp1) + ')</span>' +
 '</div>';
 
 if (!p.pakaiMember) {
-const q = cartQty[p.id] || 0;
+const sold = isSold(p.id);
+const q = sold ? 0 : (cartQty[p.id] || 0);
 return (
-'<div class="bg-white border ' + (q > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200') + ' rounded-2xl p-4 sm:p-5 transition-all soft-card">' +
+'<div class="bg-white border ' + (sold ? 'border-slate-200 opacity-75' : (q > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200')) + ' rounded-2xl p-4 sm:p-5 transition-all soft-card">' +
 '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
 '<div class="space-y-1">' +
 '<div class="flex items-center gap-2">' +
-'<h3 class="font-bold text-slate-900 text-base">' + p.nama + '</h3>' +
+'<h3 class="font-bold ' + (sold ? 'text-slate-400 line-through' : 'text-slate-900') + ' text-base">' + p.nama + '</h3>' +
 weightBadge +
+(sold ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">SOLD OUT</span>' : '') +
 '</div>' +
 priceMetaHtml +
 '</div>' +
 '<div class="flex items-center gap-2 self-end sm:self-center">' +
-'<button type="button" onclick="updateQty(\'' + p.id + '\', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center transition cursor-pointer">−</button>' +
+'<button type="button" ' + (sold ? 'disabled' : 'onclick="updateQty(\'' + p.id + '\', -1)"') + ' class="w-8 h-8 rounded-lg ' + (sold ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer') + ' font-bold flex items-center justify-center transition">−</button>' +
 '<span class="w-8 text-center font-bold text-sm text-slate-900">' + q + '</span>' +
-'<button type="button" onclick="updateQty(\'' + p.id + '\', 1)" class="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center transition cursor-pointer">+</button>' +
+'<button type="button" ' + (sold ? 'disabled' : 'onclick="updateQty(\'' + p.id + '\', 1)"') + ' class="w-8 h-8 rounded-lg ' + (sold ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer') + ' font-bold flex items-center justify-center transition">+</button>' +
 '</div>' +
 '</div>' +
 '</div>'
@@ -675,17 +663,20 @@ return acc + (cartQty[p.id + '__' + m] || 0);
 
 const memberCards = members.map(function(mName) {
 const key = p.id + '__' + mName;
-const mq = cartQty[key] || 0;
+const sold = isSold(key);
+const mq = sold ? 0 : (cartQty[key] || 0);
 return (
-'<div class="flex items-center justify-between bg-slate-50/90 border ' + (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200') + ' rounded-xl px-3.5 py-2.5">' +
+'<div class="flex items-center justify-between ' + (sold ? 'bg-slate-100/80 opacity-70' : 'bg-slate-50/90') + ' border ' + (sold ? 'border-slate-200' : (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200')) + ' rounded-xl px-3.5 py-2.5">' +
 '<div>' +
-'<span class="text-xs font-bold text-slate-900 block">' + mName + '</span>' +
-'<span class="text-[11px] text-slate-500">' + (mq > 0 ? mq + ' pcs dipilih' : '0 pcs') + '</span>' +
+'<span class="text-xs font-bold ' + (sold ? 'text-slate-400 line-through' : 'text-slate-900') + ' block">' + mName + '</span>' +
+(sold
+? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded inline-block mt-0.5">SOLD OUT</span>'
+: '<span class="text-[11px] text-slate-500">' + (mq > 0 ? mq + ' pcs dipilih' : '0 pcs') + '</span>') +
 '</div>' +
 '<div class="flex items-center gap-2">' +
-'<button type="button" onclick="updateQty(\'' + key + '\', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center transition cursor-pointer">−</button>' +
+'<button type="button" ' + (sold ? 'disabled' : 'onclick="updateQty(\'' + key + '\', -1)"') + ' class="w-7 h-7 rounded-lg ' + (sold ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 cursor-pointer') + ' font-bold text-xs flex items-center justify-center transition">−</button>' +
 '<span class="w-6 text-center font-bold text-xs text-slate-900">' + mq + '</span>' +
-'<button type="button" onclick="updateQty(\'' + key + '\', 1)" class="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer">+</button>' +
+'<button type="button" ' + (sold ? 'disabled' : 'onclick="updateQty(\'' + key + '\', 1)"') + ' class="w-7 h-7 rounded-lg ' + (sold ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer') + ' font-bold text-xs flex items-center justify-center transition">+</button>' +
 '</div>' +
 '</div>'
 );
@@ -712,6 +703,7 @@ memberCards +
 }
 
 function updateQty(key, delta) {
+if (delta > 0 && isSold(key)) return;
 cartQty[key] = Math.max(0, (cartQty[key] || 0) + delta);
 renderCatalog();
 updateSummary();
@@ -722,10 +714,11 @@ const lines = [];
 DAFTAR_PRODUK.forEach(function(p) {
 const unitDP = getItemUnitDP(p);
 if (!p.pakaiMember) {
+if (isSold(p.id)) return;
 const q = cartQty[p.id] || 0;
 if (q > 0) {
 lines.push({
-label: q + 'x ' + p.nama + ' (SALE)',
+label: q + 'x ' + p.nama,
 qty: q,
 fullSubtotal: p.harga * q,
 dpSubtotal: unitDP * q
@@ -733,10 +726,12 @@ dpSubtotal: unitDP * q
 }
 } else {
 (p.member || []).forEach(function(mName) {
-const q = cartQty[p.id + '__' + mName] || 0;
+const key = p.id + '__' + mName;
+if (isSold(key)) return;
+const q = cartQty[key] || 0;
 if (q > 0) {
 lines.push({
-label: q + 'x ' + p.nama + ' (' + mName + ') (SALE)',
+label: q + 'x ' + p.nama + ' (' + mName + ')',
 qty: q,
 fullSubtotal: p.harga * q,
 dpSubtotal: unitDP * q
