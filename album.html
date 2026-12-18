@@ -428,8 +428,8 @@ namaTabSheet: 'NCTDREAM-JEWEL-MAKESTAR',
 gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
 };
 
-// Stok awal per member (otomatis berkurang dari order yang masuk di sheet & SET menyesuaikan)
-const INITIAL_STOCK_PER_MEMBER = 23;
+// Batas kuota per member di balik layar (tidak ditampilkan ke user; otomatis SOLD jika tercapai 23)
+const MAX_QUOTA_PER_MEMBER = 23;
 const SET_PRODUCT_ID = 'nct-dream-jewel-set';
 
 // Masukkan nama variasi yang SOLD manual di sini (jika ada)
@@ -478,7 +478,7 @@ DAFTAR_PRODUK.forEach(function(p) {
   } else {
     (p.member || []).forEach(function(m) {
       cartQty[p.id + '__' + m] = 0;
-      remainingMemberStock[String(m).trim().toUpperCase()] = INITIAL_STOCK_PER_MEMBER;
+      remainingMemberStock[String(m).trim().toUpperCase()] = MAX_QUOTA_PER_MEMBER;
     });
   }
 });
@@ -495,7 +495,7 @@ function getMemberStock(mName) {
   if (typeof remainingMemberStock[key] === 'number') {
     return Math.max(0, remainingMemberStock[key]);
   }
-  return INITIAL_STOCK_PER_MEMBER;
+  return MAX_QUOTA_PER_MEMBER;
 }
 
 function getSetStock() {
@@ -520,7 +520,6 @@ function isSetSold() {
   return manualSetSold || getSetStock() <= 0;
 }
 
-// Hitung batas maksimal tambahan qty di keranjang agar tidak melebihi stok member & set
 function getMaxAddableQty(key) {
   const currentSetQty = Number(cartQty[SET_PRODUCT_ID] || 0);
 
@@ -559,7 +558,7 @@ async function loadLiveStock() {
     if (!Array.isArray(orders)) return;
 
     MEMBER_LIST.forEach(function(m) {
-      remainingMemberStock[String(m).trim().toUpperCase()] = INITIAL_STOCK_PER_MEMBER;
+      remainingMemberStock[String(m).trim().toUpperCase()] = MAX_QUOTA_PER_MEMBER;
     });
 
     orders.forEach(function(order) {
@@ -590,7 +589,6 @@ async function loadLiveStock() {
       });
     });
 
-    // Pastikan qty di keranjang tidak melebihi stok terbaru
     const maxSet = getSetStock();
     if ((cartQty[SET_PRODUCT_ID] || 0) > maxSet) {
       cartQty[SET_PRODUCT_ID] = maxSet;
@@ -608,7 +606,7 @@ async function loadLiveStock() {
     renderCatalog();
     updateSummary();
   } catch (e) {
-    console.warn('Sinkronisasi stok gagal:', e);
+    console.warn('Sinkronisasi kuota gagal:', e);
   }
 }
 
@@ -691,13 +689,12 @@ function renderCatalog() {
 
     if (!p.pakaiMember) {
       const setSold = isSetSold();
-      const setStock = getSetStock();
       const q = setSold ? 0 : (cartQty[p.id] || 0);
       const canAddMore = !setSold && getMaxAddableQty(p.id) > 0;
 
-      const stockBadge = setSold
+      const soldBadge = setSold
         ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">SOLD</span>'
-        : '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Sisa: ' + setStock + ' set</span>';
+        : '';
 
       return (
         '<div class="bg-white border ' + (setSold ? 'border-slate-200 opacity-75' : (q > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200')) + ' rounded-2xl p-4 sm:p-5 transition-all soft-card">' +
@@ -706,7 +703,7 @@ function renderCatalog() {
         '<div class="flex flex-wrap items-center gap-2">' +
         '<h3 class="font-bold ' + (setSold ? 'text-slate-400 line-through' : 'text-slate-900') + ' text-base">' + p.nama + '</h3>' +
         weightBadge +
-        stockBadge +
+        soldBadge +
         '</div>' +
         priceMetaHtml +
         '</div>' +
@@ -729,7 +726,6 @@ function renderCatalog() {
       const sold = isSoldVariation(mName);
       const key = p.id + '__' + mName;
       const mq = sold ? 0 : (cartQty[key] || 0);
-      const stockLeft = getMemberStock(mName);
       const canAddMore = !sold && getMaxAddableQty(key) > 0;
 
       if (sold) {
@@ -752,7 +748,7 @@ function renderCatalog() {
         '<div class="flex items-center justify-between bg-slate-50/90 border ' + (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200') + ' rounded-xl px-3.5 py-2.5">' +
         '<div>' +
         '<span class="text-xs font-bold text-slate-900 block">' + mName + '</span>' +
-        '<span class="text-[11px] text-slate-500">Sisa: <strong class="text-slate-700">' + stockLeft + '</strong> pcs</span>' +
+        '<span class="text-[11px] text-slate-500">' + (mq > 0 ? mq + ' pcs dipilih' : '0 pcs') + '</span>' +
         '</div>' +
         '<div class="flex items-center gap-2">' +
         '<button type="button" onclick="updateQty(\'' + key + '\', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center transition cursor-pointer">−</button>' +
@@ -773,7 +769,7 @@ function renderCatalog() {
       '</div>' +
       priceMetaHtml +
       '</div>' +
-      '<span class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Stok awal ' + INITIAL_STOCK_PER_MEMBER + ' pcs/member</span>' +
+      '<span class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Pilih member</span>' +
       '</div>' +
       '<div class="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">' +
       memberCards +
@@ -947,7 +943,7 @@ async function submitOrder() {
   const lines = getSelectedLines();
 
   if (lines.length === 0) {
-    errEl.textContent = 'Pilih minimal 1 item atau pastikan stok item yang dipilih masih tersedia.';
+    errEl.textContent = 'Pilih minimal 1 item atau pastikan variasi yang dipilih belum SOLD.';
     errEl.classList.remove('hidden');
     return;
   }
