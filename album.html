@@ -428,7 +428,11 @@ namaTabSheet: 'NCTDREAM-JEWEL-MAKESTAR',
 gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
 };
 
-// Masukkan nama variasi yang SOLD di sini (jika ada)
+// Stok awal per member (otomatis berkurang dari order yang masuk di sheet & SET menyesuaikan)
+const INITIAL_STOCK_PER_MEMBER = 23;
+const SET_PRODUCT_ID = 'nct-dream-jewel-set';
+
+// Masukkan nama variasi yang SOLD manual di sini (jika ada)
 const SOLD_VARIASI = [
 ];
 
@@ -462,469 +466,609 @@ member: []
 // =========================================================================
 
 const cartQty = {};
+const remainingMemberStock = {};
+const memberProductObj = DAFTAR_PRODUK.find(function(p) { return p.pakaiMember; });
+const MEMBER_LIST = (memberProductObj && Array.isArray(memberProductObj.member))
+  ? memberProductObj.member
+  : ['RENJUN', 'JENO', 'HAECHAN', 'JAEMIN', 'CHENLE', 'JISUNG'];
+
 DAFTAR_PRODUK.forEach(function(p) {
-if (!p.pakaiMember) {
-cartQty[p.id] = 0;
-} else {
-(p.member || []).forEach(function(m) {
-cartQty[p.id + '__' + m] = 0;
-});
-}
+  if (!p.pakaiMember) {
+    cartQty[p.id] = 0;
+  } else {
+    (p.member || []).forEach(function(m) {
+      cartQty[p.id + '__' + m] = 0;
+      remainingMemberStock[String(m).trim().toUpperCase()] = INITIAL_STOCK_PER_MEMBER;
+    });
+  }
 });
 
 let paymentScheme = 'dp'; // 'dp' | 'full'
 let selectedProofFile = null;
 
 const formatIDR = function(num) {
-return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+  return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 };
 
+function getMemberStock(mName) {
+  const key = String(mName || '').trim().toUpperCase();
+  if (typeof remainingMemberStock[key] === 'number') {
+    return Math.max(0, remainingMemberStock[key]);
+  }
+  return INITIAL_STOCK_PER_MEMBER;
+}
+
+function getSetStock() {
+  if (!MEMBER_LIST.length) return 0;
+  return Math.min.apply(null, MEMBER_LIST.map(function(m) {
+    return getMemberStock(m);
+  }));
+}
+
 function isSoldVariation(mName) {
-return SOLD_VARIASI.some(function(s) {
-return String(s).trim().toUpperCase() === String(mName).trim().toUpperCase();
-});
+  const manualSold = SOLD_VARIASI.some(function(s) {
+    return String(s).trim().toUpperCase() === String(mName).trim().toUpperCase();
+  });
+  return manualSold || getMemberStock(mName) <= 0;
+}
+
+function isSetSold() {
+  const manualSetSold = SOLD_VARIASI.some(function(s) {
+    const u = String(s).trim().toUpperCase();
+    return u === SET_PRODUCT_ID.toUpperCase() || u.includes('SET ALL MEMBER') || u.includes('SET 6PCS');
+  });
+  return manualSetSold || getSetStock() <= 0;
+}
+
+// Hitung batas maksimal tambahan qty di keranjang agar tidak melebihi stok member & set
+function getMaxAddableQty(key) {
+  const currentSetQty = Number(cartQty[SET_PRODUCT_ID] || 0);
+
+  if (key === SET_PRODUCT_ID) {
+    if (isSetSold()) return 0;
+    const minByMember = Math.min.apply(null, MEMBER_LIST.map(function(m) {
+      const mKey = String(m).trim().toUpperCase();
+      const memberProdId = memberProductObj ? memberProductObj.id : '';
+      const singleQty = memberProdId ? Number(cartQty[memberProdId + '__' + m] || 0) : 0;
+      return Math.max(0, getMemberStock(mKey) - singleQty);
+    }));
+    return Math.max(0, minByMember);
+  }
+
+  if (key.indexOf('__') !== -1) {
+    const parts = key.split('__');
+    const prodId = parts[0];
+    const varName = parts[1];
+    if (isSoldVariation(varName)) return 0;
+    const availForMember = Math.max(0, getMemberStock(varName) - currentSetQty);
+    const curSingle = Number(cartQty[prodId + '__' + varName] || 0);
+    return Math.max(0, availForMember - curSingle);
+  }
+
+  return 999;
+}
+
+async function loadLiveStock() {
+  if (!APPS_SCRIPT_URL || !INFO_PO.namaTabSheet) return;
+
+  try {
+    const url = APPS_SCRIPT_URL + '?tab=' + encodeURIComponent(INFO_PO.namaTabSheet) + '&t=' + Date.now();
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const orders = await res.json();
+    if (!Array.isArray(orders)) return;
+
+    MEMBER_LIST.forEach(function(m) {
+      remainingMemberStock[String(m).trim().toUpperCase()] = INITIAL_STOCK_PER_MEMBER;
+    });
+
+    orders.forEach(function(order) {
+      const statusText = String(order.status || '').toUpperCase();
+      if (statusText.includes('CANCEL') || statusText.includes('BATAL')) return;
+
+      const items = Array.isArray(order.items) ? order.items : [];
+      items.forEach(function(rawLine) {
+        const text = String(rawLine || '').trim();
+        if (!text) return;
+        const qtyMatch = text.match(/^(\d+)\s*x\s+/i);
+        const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1])) : 1;
+        const upper = text.toUpperCase();
+
+        if (upper.includes('SET ALL MEMBER') || upper.includes('SET 6PCS') || upper.includes('SET 6') || upper.includes('FULL SET')) {
+          MEMBER_LIST.forEach(function(m) {
+            const mKey = String(m).trim().toUpperCase();
+            remainingMemberStock[mKey] = Math.max(0, remainingMemberStock[mKey] - qty);
+          });
+        } else {
+          MEMBER_LIST.forEach(function(m) {
+            const mKey = String(m).trim().toUpperCase();
+            if (upper.includes('(' + mKey + ')') || new RegExp('\\b' + mKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(upper)) {
+              remainingMemberStock[mKey] = Math.max(0, remainingMemberStock[mKey] - qty);
+            }
+          });
+        }
+      });
+    });
+
+    // Pastikan qty di keranjang tidak melebihi stok terbaru
+    const maxSet = getSetStock();
+    if ((cartQty[SET_PRODUCT_ID] || 0) > maxSet) {
+      cartQty[SET_PRODUCT_ID] = maxSet;
+    }
+    if (memberProductObj) {
+      MEMBER_LIST.forEach(function(m) {
+        const k = memberProductObj.id + '__' + m;
+        const maxSingle = Math.max(0, getMemberStock(m) - (cartQty[SET_PRODUCT_ID] || 0));
+        if ((cartQty[k] || 0) > maxSingle) {
+          cartQty[k] = maxSingle;
+        }
+      });
+    }
+
+    renderCatalog();
+    updateSummary();
+  } catch (e) {
+    console.warn('Sinkronisasi stok gagal:', e);
+  }
 }
 
 function getActivePoTitle() {
-return (INFO_PO.judulPO && String(INFO_PO.judulPO).trim()) || INFO_PO.namaTabSheet || 'PO ByCimo';
+  return (INFO_PO.judulPO && String(INFO_PO.judulPO).trim()) || INFO_PO.namaTabSheet || 'PO ByCimo';
 }
 
 function getSchemeLabel() {
-return paymentScheme === 'full' ? 'Full Payment' : 'DP';
+  return paymentScheme === 'full' ? 'Full Payment' : 'DP';
 }
 
 function getUnitPay(p) {
-return paymentScheme === 'full' ? p.harga : p.dp;
+  return paymentScheme === 'full' ? p.harga : p.dp;
 }
 
 function setPaymentScheme(scheme) {
-paymentScheme = scheme === 'full' ? 'full' : 'dp';
-const btnDp = document.getElementById('btn-scheme-dp');
-const btnFull = document.getElementById('btn-scheme-full');
+  paymentScheme = scheme === 'full' ? 'full' : 'dp';
+  const btnDp = document.getElementById('btn-scheme-dp');
+  const btnFull = document.getElementById('btn-scheme-full');
 
-if (paymentScheme === 'full') {
-btnFull.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer';
-btnDp.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer';
-document.getElementById('label-base-pay').textContent = 'Subtotal Full Payment';
-document.getElementById('label-final-pay').textContent = 'Total Dibayar Sekarang (Full Payment)';
-} else {
-btnDp.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer';
-btnFull.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer';
-document.getElementById('label-base-pay').textContent = 'Subtotal DP Dasar';
-document.getElementById('label-final-pay').textContent = 'Total Dibayar Sekarang (DP)';
-}
+  if (paymentScheme === 'full') {
+    btnFull.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer';
+    btnDp.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer';
+    document.getElementById('label-base-pay').textContent = 'Subtotal Full Payment';
+    document.getElementById('label-final-pay').textContent = 'Total Dibayar Sekarang (Full Payment)';
+  } else {
+    btnDp.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer';
+    btnFull.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer';
+    document.getElementById('label-base-pay').textContent = 'Subtotal DP Dasar';
+    document.getElementById('label-final-pay').textContent = 'Total Dibayar Sekarang (DP)';
+  }
 
-renderCatalog();
-updateSummary();
+  renderCatalog();
+  updateSummary();
 }
 
 function calculatePaymentBreakdown(baseAmount, paymentMethod) {
-const cleanBase = Math.max(0, Number(baseAmount || 0));
-const isQRIS = String(paymentMethod || '').toUpperCase().includes('QRIS');
-const qrisFee = (isQRIS && cleanBase > 100000) ? Math.round(cleanBase * 0.003) : 0;
-return {
-baseAmount: cleanBase,
-qrisFee: qrisFee,
-finalAmount: cleanBase + qrisFee
-};
+  const cleanBase = Math.max(0, Number(baseAmount || 0));
+  const isQRIS = String(paymentMethod || '').toUpperCase().includes('QRIS');
+  const qrisFee = (isQRIS && cleanBase > 100000) ? Math.round(cleanBase * 0.003) : 0;
+  return {
+    baseAmount: cleanBase,
+    qrisFee: qrisFee,
+    finalAmount: cleanBase + qrisFee
+  };
 }
 
 function applyBannerAndQris() {
-const poTitle = getActivePoTitle();
-document.title = 'ByCimo — ' + poTitle;
-document.getElementById('nav-po-subtitle').textContent = poTitle;
-document.getElementById('banner-badge').textContent = INFO_PO.badge || 'OPEN PO';
-document.getElementById('banner-release').textContent = INFO_PO.rilis || '';
-document.getElementById('banner-title').textContent = poTitle;
-document.getElementById('banner-desc').textContent = INFO_PO.deskripsi || '';
-document.getElementById('done-heading').textContent = 'Pesanan ' + poTitle + ' Kamu Sudah Berhasil Masuk!';
+  const poTitle = getActivePoTitle();
+  document.title = 'ByCimo — ' + poTitle;
+  document.getElementById('nav-po-subtitle').textContent = poTitle;
+  document.getElementById('banner-badge').textContent = INFO_PO.badge || 'OPEN PO';
+  document.getElementById('banner-release').textContent = INFO_PO.rilis || '';
+  document.getElementById('banner-title').textContent = poTitle;
+  document.getElementById('banner-desc').textContent = INFO_PO.deskripsi || '';
+  document.getElementById('done-heading').textContent = 'Pesanan ' + poTitle + ' Kamu Sudah Berhasil Masuk!';
 
-const qrisSrc = INFO_PO.gambarQRIS || 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg';
-document.getElementById('qris-img').src = qrisSrc;
-document.getElementById('qris-download').href = qrisSrc;
+  const qrisSrc = INFO_PO.gambarQRIS || 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg';
+  document.getElementById('qris-img').src = qrisSrc;
+  document.getElementById('qris-download').href = qrisSrc;
 }
 
 function renderCatalog() {
-const container = document.getElementById('catalog-list');
-if (!container) return;
+  const container = document.getElementById('catalog-list');
+  if (!container) return;
 
-container.innerHTML = DAFTAR_PRODUK.map(function(p) {
-const unitPay = getUnitPay(p);
-const weightBadge = (p.berat && p.berat !== '-')
-? '<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">' + p.berat + '</span>'
-: '';
+  container.innerHTML = DAFTAR_PRODUK.map(function(p) {
+    const unitPay = getUnitPay(p);
+    const weightBadge = (p.berat && p.berat !== '-')
+      ? '<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">' + p.berat + '</span>'
+      : '';
 
-const priceMetaHtml =
-'<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
-'<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + ' / pcs</span>' +
-'<span class="text-slate-300">•</span>' +
-'<span class="text-blue-700 font-bold">' + (paymentScheme === 'full' ? 'Full' : 'DP') + ': ' + formatIDR(unitPay) + ' / pcs</span>' +
-'<span class="text-[11px] text-slate-500">(DP: ' + formatIDR(p.dp) + ' • Full: ' + formatIDR(p.harga) + ')</span>' +
-'</div>';
+    const priceMetaHtml =
+      '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
+      '<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + ' / pcs</span>' +
+      '<span class="text-slate-300">•</span>' +
+      '<span class="text-blue-700 font-bold">' + (paymentScheme === 'full' ? 'Full' : 'DP') + ': ' + formatIDR(unitPay) + ' / pcs</span>' +
+      '<span class="text-[11px] text-slate-500">(DP: ' + formatIDR(p.dp) + ' • Full: ' + formatIDR(p.harga) + ')</span>' +
+      '</div>';
 
-if (!p.pakaiMember) {
-const q = cartQty[p.id] || 0;
-return (
-'<div class="bg-white border ' + (q > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200') + ' rounded-2xl p-4 sm:p-5 transition-all soft-card">' +
-'<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
-'<div class="space-y-1">' +
-'<div class="flex flex-wrap items-center gap-2">' +
-'<h3 class="font-bold text-slate-900 text-base">' + p.nama + '</h3>' +
-weightBadge +
-'</div>' +
-priceMetaHtml +
-'</div>' +
-'<div class="flex items-center gap-2 self-end sm:self-center">' +
-'<button type="button" onclick="updateQty(\'' + p.id + '\', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center transition cursor-pointer">−</button>' +
-'<span class="w-8 text-center font-bold text-sm text-slate-900">' + q + '</span>' +
-'<button type="button" onclick="updateQty(\'' + p.id + '\', 1)" class="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center transition cursor-pointer">+</button>' +
-'</div>' +
-'</div>' +
-'</div>'
-);
-}
+    if (!p.pakaiMember) {
+      const setSold = isSetSold();
+      const setStock = getSetStock();
+      const q = setSold ? 0 : (cartQty[p.id] || 0);
+      const canAddMore = !setSold && getMaxAddableQty(p.id) > 0;
 
-const members = p.member || [];
-const totalVerQty = members.reduce(function(acc, m) {
-return acc + (cartQty[p.id + '__' + m] || 0);
-}, 0);
+      const stockBadge = setSold
+        ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">SOLD</span>'
+        : '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Sisa: ' + setStock + ' set</span>';
 
-const memberCards = members.map(function(mName) {
-const sold = isSoldVariation(mName);
-const key = p.id + '__' + mName;
-const mq = sold ? 0 : (cartQty[key] || 0);
+      return (
+        '<div class="bg-white border ' + (setSold ? 'border-slate-200 opacity-75' : (q > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200')) + ' rounded-2xl p-4 sm:p-5 transition-all soft-card">' +
+        '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+        '<div class="space-y-1">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+        '<h3 class="font-bold ' + (setSold ? 'text-slate-400 line-through' : 'text-slate-900') + ' text-base">' + p.nama + '</h3>' +
+        weightBadge +
+        stockBadge +
+        '</div>' +
+        priceMetaHtml +
+        '</div>' +
+        '<div class="flex items-center gap-2 self-end sm:self-center">' +
+        '<button type="button" onclick="updateQty(\'' + p.id + '\', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center transition cursor-pointer">−</button>' +
+        '<span class="w-8 text-center font-bold text-sm text-slate-900">' + q + '</span>' +
+        '<button type="button" ' + (canAddMore ? 'onclick="updateQty(\'' + p.id + '\', 1)" class="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center transition cursor-pointer"' : 'disabled class="w-8 h-8 rounded-lg bg-slate-200 text-slate-400 font-bold flex items-center justify-center cursor-not-allowed"') + '>+</button>' +
+        '</div>' +
+        '</div>' +
+        '</div>'
+      );
+    }
 
-if (sold) {
-return (
-'<div class="flex items-center justify-between bg-slate-100/80 border border-slate-200 rounded-xl px-3.5 py-2.5 opacity-70">' +
-'<div>' +
-'<span class="text-xs font-bold text-slate-400 line-through block">' + mName + '</span>' +
-'<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded inline-block mt-0.5">SOLD</span>' +
-'</div>' +
-'<div class="flex items-center gap-2">' +
-'<button type="button" disabled class="w-7 h-7 rounded-lg bg-slate-200/70 border border-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed">−</button>' +
-'<span class="w-6 text-center font-bold text-xs text-slate-400">0</span>' +
-'<button type="button" disabled class="w-7 h-7 rounded-lg bg-slate-200/70 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed">+</button>' +
-'</div>' +
-'</div>'
-);
-}
+    const members = p.member || [];
+    const totalVerQty = members.reduce(function(acc, m) {
+      return acc + (cartQty[p.id + '__' + m] || 0);
+    }, 0);
 
-return (
-'<div class="flex items-center justify-between bg-slate-50/90 border ' + (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200') + ' rounded-xl px-3.5 py-2.5">' +
-'<div>' +
-'<span class="text-xs font-bold text-slate-900 block">' + mName + '</span>' +
-'<span class="text-[11px] text-slate-500">' + (mq > 0 ? mq + ' pcs dipilih' : '0 pcs') + '</span>' +
-'</div>' +
-'<div class="flex items-center gap-2">' +
-'<button type="button" onclick="updateQty(\'' + key + '\', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center transition cursor-pointer">−</button>' +
-'<span class="w-6 text-center font-bold text-xs text-slate-900">' + mq + '</span>' +
-'<button type="button" onclick="updateQty(\'' + key + '\', 1)" class="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer">+</button>' +
-'</div>' +
-'</div>'
-);
-}).join('');
+    const memberCards = members.map(function(mName) {
+      const sold = isSoldVariation(mName);
+      const key = p.id + '__' + mName;
+      const mq = sold ? 0 : (cartQty[key] || 0);
+      const stockLeft = getMemberStock(mName);
+      const canAddMore = !sold && getMaxAddableQty(key) > 0;
 
-return (
-'<div class="bg-white border ' + (totalVerQty > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200') + ' rounded-2xl p-4 sm:p-5 transition-all space-y-3.5 soft-card">' +
-'<div class="flex flex-wrap items-start justify-between gap-2">' +
-'<div class="space-y-1">' +
-'<div class="flex flex-wrap items-center gap-2">' +
-'<h3 class="font-bold text-slate-900 text-base">' + p.nama + '</h3>' +
-weightBadge +
-'</div>' +
-priceMetaHtml +
-'</div>' +
-'<span class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Pilih member</span>' +
-'</div>' +
-'<div class="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">' +
-memberCards +
-'</div>' +
-'</div>'
-);
-}).join('');
+      if (sold) {
+        return (
+          '<div class="flex items-center justify-between bg-slate-100/80 border border-slate-200 rounded-xl px-3.5 py-2.5 opacity-70">' +
+          '<div>' +
+          '<span class="text-xs font-bold text-slate-400 line-through block">' + mName + '</span>' +
+          '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded inline-block mt-0.5">SOLD</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+          '<button type="button" disabled class="w-7 h-7 rounded-lg bg-slate-200/70 border border-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed">−</button>' +
+          '<span class="w-6 text-center font-bold text-xs text-slate-400">0</span>' +
+          '<button type="button" disabled class="w-7 h-7 rounded-lg bg-slate-200/70 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed">+</button>' +
+          '</div>' +
+          '</div>'
+        );
+      }
+
+      return (
+        '<div class="flex items-center justify-between bg-slate-50/90 border ' + (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200') + ' rounded-xl px-3.5 py-2.5">' +
+        '<div>' +
+        '<span class="text-xs font-bold text-slate-900 block">' + mName + '</span>' +
+        '<span class="text-[11px] text-slate-500">Sisa: <strong class="text-slate-700">' + stockLeft + '</strong> pcs</span>' +
+        '</div>' +
+        '<div class="flex items-center gap-2">' +
+        '<button type="button" onclick="updateQty(\'' + key + '\', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center transition cursor-pointer">−</button>' +
+        '<span class="w-6 text-center font-bold text-xs text-slate-900">' + mq + '</span>' +
+        '<button type="button" ' + (canAddMore ? 'onclick="updateQty(\'' + key + '\', 1)" class="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center transition cursor-pointer"' : 'disabled class="w-7 h-7 rounded-lg bg-slate-200 text-slate-400 font-bold text-xs flex items-center justify-center cursor-not-allowed"') + '>+</button>' +
+        '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<div class="bg-white border ' + (totalVerQty > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200') + ' rounded-2xl p-4 sm:p-5 transition-all space-y-3.5 soft-card">' +
+      '<div class="flex flex-wrap items-start justify-between gap-2">' +
+      '<div class="space-y-1">' +
+      '<div class="flex flex-wrap items-center gap-2">' +
+      '<h3 class="font-bold text-slate-900 text-base">' + p.nama + '</h3>' +
+      weightBadge +
+      '</div>' +
+      priceMetaHtml +
+      '</div>' +
+      '<span class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Stok awal ' + INITIAL_STOCK_PER_MEMBER + ' pcs/member</span>' +
+      '</div>' +
+      '<div class="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">' +
+      memberCards +
+      '</div>' +
+      '</div>'
+    );
+  }).join('');
 }
 
 function updateQty(key, delta) {
-if (key.indexOf('__') !== -1) {
-const varName = key.split('__')[1];
-if (isSoldVariation(varName) && delta > 0) return;
-}
-cartQty[key] = Math.max(0, (cartQty[key] || 0) + delta);
-renderCatalog();
-updateSummary();
+  if (delta > 0) {
+    if (getMaxAddableQty(key) <= 0) return;
+  }
+  cartQty[key] = Math.max(0, (cartQty[key] || 0) + delta);
+  renderCatalog();
+  updateSummary();
 }
 
 function getSelectedLines() {
-const lines = [];
-DAFTAR_PRODUK.forEach(function(p) {
-const unitPay = getUnitPay(p);
-if (!p.pakaiMember) {
-const q = cartQty[p.id] || 0;
-if (q > 0) {
-lines.push({
-label: q + 'x ' + p.nama,
-qty: q,
-fullSubtotal: p.harga * q,
-paySubtotal: unitPay * q
-});
-}
-} else {
-(p.member || []).forEach(function(mName) {
-if (isSoldVariation(mName)) return;
-const q = cartQty[p.id + '__' + mName] || 0;
-if (q > 0) {
-lines.push({
-label: q + 'x ' + p.nama + ' (' + mName + ')',
-qty: q,
-fullSubtotal: p.harga * q,
-paySubtotal: unitPay * q
-});
-}
-});
-}
-});
-return lines;
+  const lines = [];
+  DAFTAR_PRODUK.forEach(function(p) {
+    const unitPay = getUnitPay(p);
+    if (!p.pakaiMember) {
+      if (p.id === SET_PRODUCT_ID && isSetSold()) return;
+      const q = cartQty[p.id] || 0;
+      if (q > 0) {
+        lines.push({
+          label: q + 'x ' + p.nama,
+          qty: q,
+          fullSubtotal: p.harga * q,
+          paySubtotal: unitPay * q
+        });
+      }
+    } else {
+      (p.member || []).forEach(function(mName) {
+        if (isSoldVariation(mName)) return;
+        const q = cartQty[p.id + '__' + mName] || 0;
+        if (q > 0) {
+          lines.push({
+            label: q + 'x ' + p.nama + ' (' + mName + ')',
+            qty: q,
+            fullSubtotal: p.harga * q,
+            paySubtotal: unitPay * q
+          });
+        }
+      });
+    }
+  });
+  return lines;
 }
 
 function updateSummary() {
-const lines = getSelectedLines();
-const payment = document.getElementById('cust-payment').value;
-const summaryBox = document.getElementById('summary-items');
-const feeRow = document.getElementById('qris-fee-row');
-const payTag = paymentScheme === 'full' ? 'Full' : 'DP';
+  const lines = getSelectedLines();
+  const payment = document.getElementById('cust-payment').value;
+  const summaryBox = document.getElementById('summary-items');
+  const feeRow = document.getElementById('qris-fee-row');
+  const payTag = paymentScheme === 'full' ? 'Full' : 'DP';
 
-if (lines.length === 0) {
-summaryBox.innerHTML = '<p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>';
-document.getElementById('summary-full').textContent = 'Rp 0';
-document.getElementById('summary-dp-base').textContent = 'Rp 0';
-document.getElementById('summary-rem').textContent = 'Rp 0';
-document.getElementById('summary-dp').textContent = 'Rp 0';
-feeRow.classList.add('hidden');
-return;
-}
+  if (lines.length === 0) {
+    summaryBox.innerHTML = '<p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>';
+    document.getElementById('summary-full').textContent = 'Rp 0';
+    document.getElementById('summary-dp-base').textContent = 'Rp 0';
+    document.getElementById('summary-rem').textContent = 'Rp 0';
+    document.getElementById('summary-dp').textContent = 'Rp 0';
+    feeRow.classList.add('hidden');
+    return;
+  }
 
-let totalFull = 0;
-let basePay = 0;
+  let totalFull = 0;
+  let basePay = 0;
 
-summaryBox.innerHTML = lines.map(function(item) {
-totalFull += item.fullSubtotal;
-basePay += item.paySubtotal;
-return (
-'<div class="flex justify-between items-center text-xs sm:text-sm">' +
-'<span class="text-slate-800 font-medium">' + item.label + '</span>' +
-'<span class="text-slate-500">' + payTag + ' ' + formatIDR(item.paySubtotal) + '</span>' +
-'</div>'
-);
-}).join('');
+  summaryBox.innerHTML = lines.map(function(item) {
+    totalFull += item.fullSubtotal;
+    basePay += item.paySubtotal;
+    return (
+      '<div class="flex justify-between items-center text-xs sm:text-sm">' +
+      '<span class="text-slate-800 font-medium">' + item.label + '</span>' +
+      '<span class="text-slate-500">' + payTag + ' ' + formatIDR(item.paySubtotal) + '</span>' +
+      '</div>'
+    );
+  }).join('');
 
-const calc = calculatePaymentBreakdown(basePay, payment);
+  const calc = calculatePaymentBreakdown(basePay, payment);
 
-document.getElementById('summary-full').textContent = formatIDR(totalFull);
-document.getElementById('summary-dp-base').textContent = formatIDR(calc.baseAmount);
-document.getElementById('summary-rem').textContent = formatIDR(Math.max(0, totalFull - calc.baseAmount));
-document.getElementById('summary-dp').textContent = formatIDR(calc.finalAmount);
+  document.getElementById('summary-full').textContent = formatIDR(totalFull);
+  document.getElementById('summary-dp-base').textContent = formatIDR(calc.baseAmount);
+  document.getElementById('summary-rem').textContent = formatIDR(Math.max(0, totalFull - calc.baseAmount));
+  document.getElementById('summary-dp').textContent = formatIDR(calc.finalAmount);
 
-if (calc.qrisFee > 0) {
-document.getElementById('summary-qris-fee').textContent = '+' + formatIDR(calc.qrisFee);
-feeRow.classList.remove('hidden');
-} else {
-feeRow.classList.add('hidden');
-}
+  if (calc.qrisFee > 0) {
+    document.getElementById('summary-qris-fee').textContent = '+' + formatIDR(calc.qrisFee);
+    feeRow.classList.remove('hidden');
+  } else {
+    feeRow.classList.add('hidden');
+  }
 }
 
 function handleProofSelected(event) {
-const file = event.target.files[0];
-const previewBox = document.getElementById('proof-preview-box');
-const previewImg = document.getElementById('proof-preview-img');
-const fileNameEl = document.getElementById('proof-filename');
-const errEl = document.getElementById('error-msg');
+  const file = event.target.files[0];
+  const previewBox = document.getElementById('proof-preview-box');
+  const previewImg = document.getElementById('proof-preview-img');
+  const fileNameEl = document.getElementById('proof-filename');
+  const errEl = document.getElementById('error-msg');
 
-errEl.classList.add('hidden');
+  errEl.classList.add('hidden');
 
-if (!file) {
-selectedProofFile = null;
-previewBox.classList.add('hidden');
-return;
-}
+  if (!file) {
+    selectedProofFile = null;
+    previewBox.classList.add('hidden');
+    return;
+  }
 
-if (file.size > 5 * 1024 * 1024) {
-errEl.textContent = 'Ukuran file maksimal 5MB. Silakan pilih gambar yang lebih kecil.';
-errEl.classList.remove('hidden');
-event.target.value = '';
-return;
-}
+  if (file.size > 5 * 1024 * 1024) {
+    errEl.textContent = 'Ukuran file maksimal 5MB. Silakan pilih gambar yang lebih kecil.';
+    errEl.classList.remove('hidden');
+    event.target.value = '';
+    return;
+  }
 
-const reader = new FileReader();
-reader.onload = function(e) {
-selectedProofFile = {
-name: file.name,
-mime: file.type || 'image/jpeg',
-base64: e.target.result
-};
-previewImg.src = e.target.result;
-fileNameEl.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
-previewBox.classList.remove('hidden');
-};
-reader.readAsDataURL(file);
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    selectedProofFile = {
+      name: file.name,
+      mime: file.type || 'image/jpeg',
+      base64: e.target.result
+    };
+    previewImg.src = e.target.result;
+    fileNameEl.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+    previewBox.classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
 }
 
 function buildWAText(code, name, email, wa, social, items, totalPaid, qrisFee, payment) {
-const poTitle = getActivePoTitle();
-const schemeLabel = getSchemeLabel();
-const paidLine = qrisFee > 0
-? 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPaid) + ' (termasuk biaya QRIS +0.3%: ' + formatIDR(qrisFee) + ')'
-: 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPaid);
+  const poTitle = getActivePoTitle();
+  const schemeLabel = getSchemeLabel();
+  const paidLine = qrisFee > 0
+    ? 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPaid) + ' (termasuk biaya QRIS +0.3%: ' + formatIDR(qrisFee) + ')'
+    : 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPaid);
 
-return [
-'Halo ByCimo! Saya sudah submit order PO (' + poTitle + '):',
-'Kode Order: ' + code,
-'Nama: ' + name,
-'Email: ' + email,
-'No. WA: ' + wa,
-'Username: ' + social,
-'Pesanan:',
-items.map(function(s) { return '• ' + s; }).join('\n'),
-'Skema: ' + schemeLabel,
-paidLine,
-'Metode Bayar: ' + payment
-].join('\n');
+  return [
+    'Halo ByCimo! Saya sudah submit order (' + poTitle + '):',
+    'Kode Order: ' + code,
+    'Nama: ' + name,
+    'Email: ' + email,
+    'No. WA: ' + wa,
+    'Username: ' + social,
+    'Pesanan:',
+    items.map(function(s) { return '• ' + s; }).join('\n'),
+    'Skema: ' + schemeLabel,
+    paidLine,
+    'Metode Bayar: ' + payment
+  ].join('\n');
 }
 
 function buildWaAdminUrl(waText) {
-return 'https://wa.me/' + WA_ADMIN_NUMBER + '?text=' + encodeURIComponent(waText);
+  return 'https://wa.me/' + WA_ADMIN_NUMBER + '?text=' + encodeURIComponent(waText);
 }
 
 async function submitOrder() {
-const name = document.getElementById('cust-name').value.trim();
-const email = document.getElementById('cust-email').value.trim();
-const wa = document.getElementById('cust-wa').value.trim();
-const social = document.getElementById('cust-social').value.trim();
-const payment = document.getElementById('cust-payment').value;
-const note = document.getElementById('cust-note').value.trim();
-const errEl = document.getElementById('error-msg');
-const btn = document.getElementById('btn-submit-order');
-const lines = getSelectedLines();
+  const name = document.getElementById('cust-name').value.trim();
+  const email = document.getElementById('cust-email').value.trim();
+  const wa = document.getElementById('cust-wa').value.trim();
+  const social = document.getElementById('cust-social').value.trim();
+  const payment = document.getElementById('cust-payment').value;
+  const note = document.getElementById('cust-note').value.trim();
+  const errEl = document.getElementById('error-msg');
+  const btn = document.getElementById('btn-submit-order');
 
-if (lines.length === 0) {
-errEl.textContent = 'Pilih minimal 1 item terlebih dahulu.';
-errEl.classList.remove('hidden');
-return;
-}
-if (!name || !email || !wa || !social) {
-errEl.textContent = 'Mohon lengkapi Nama, Email, No. WhatsApp, dan Username sosmed kamu.';
-errEl.classList.remove('hidden');
-return;
-}
-if (!selectedProofFile) {
-errEl.textContent = 'Mohon upload bukti transfer terlebih dahulu sebelum klik Submit Order.';
-errEl.classList.remove('hidden');
-return;
-}
+  await loadLiveStock();
+  const lines = getSelectedLines();
 
-errEl.classList.add('hidden');
-const totalFull = lines.reduce(function(sum, l) { return sum + l.fullSubtotal; }, 0);
-const basePay = lines.reduce(function(sum, l) { return sum + l.paySubtotal; }, 0);
-const calc = calculatePaymentBreakdown(basePay, payment);
-const schemeLabel = getSchemeLabel();
-const itemStrings = lines.map(function(l) { return l.label + ' [' + schemeLabel + ']'; });
-const orderCode = (INFO_PO.prefixKode || 'PO-') + String(Date.now()).slice(-4);
-const poTitle = getActivePoTitle();
+  if (lines.length === 0) {
+    errEl.textContent = 'Pilih minimal 1 item atau pastikan stok item yang dipilih masih tersedia.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (!name || !email || !wa || !social) {
+    errEl.textContent = 'Mohon lengkapi Nama Lengkap, Email Aktif, No. WhatsApp Aktif, dan Username X / IG / TikTok.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (!selectedProofFile) {
+    errEl.textContent = 'Mohon upload bukti transfer terlebih dahulu sebelum klik Submit Order.';
+    errEl.classList.remove('hidden');
+    return;
+  }
 
-btn.disabled = true;
-btn.textContent = 'Mengirim order...';
+  errEl.classList.add('hidden');
+  const totalFull = lines.reduce(function(sum, l) { return sum + l.fullSubtotal; }, 0);
+  const basePay = lines.reduce(function(sum, l) { return sum + l.paySubtotal; }, 0);
+  const calc = calculatePaymentBreakdown(basePay, payment);
+  const schemeLabel = getSchemeLabel();
+  const itemStrings = lines.map(function(l) { return l.label + ' [' + schemeLabel + ']'; });
+  const orderCode = (INFO_PO.prefixKode || 'PO-') + String(Date.now()).slice(-4);
+  const poTitle = getActivePoTitle();
 
-try {
-if (APPS_SCRIPT_URL) {
-await fetch(APPS_SCRIPT_URL, {
-method: 'POST',
-mode: 'no-cors',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-sheetName: INFO_PO.namaTabSheet,
-orderPrefix: INFO_PO.prefixKode,
-poTitle: poTitle,
-dpScheme: schemeLabel,
-waGroupUrl: WA_GROUP_URL,
-code: orderCode,
-name: name,
-email: email,
-wa: wa,
-social: social,
-items: itemStrings,
-fullTotal: totalFull,
-dpTotal: calc.finalAmount,
-baseDP: calc.baseAmount,
-qrisFee: calc.qrisFee,
-payment: payment,
-note: note,
-proofName: selectedProofFile.name,
-proofMime: selectedProofFile.mime,
-proofBase64: selectedProofFile.base64
-})
-});
-}
+  btn.disabled = true;
+  btn.textContent = 'Mengirim order...';
 
-const waText = buildWAText(
-orderCode, name, email, wa, social, itemStrings, calc.finalAmount, calc.qrisFee, payment
-);
+  try {
+    if (APPS_SCRIPT_URL) {
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sheetName: INFO_PO.namaTabSheet,
+          orderPrefix: INFO_PO.prefixKode,
+          poTitle: poTitle,
+          dpScheme: schemeLabel,
+          waGroupUrl: WA_GROUP_URL,
+          code: orderCode,
+          name: name,
+          email: email,
+          wa: wa,
+          social: social,
+          items: itemStrings,
+          fullTotal: totalFull,
+          dpTotal: calc.finalAmount,
+          baseDP: calc.baseAmount,
+          qrisFee: calc.qrisFee,
+          payment: payment,
+          note: note,
+          proofName: selectedProofFile.name,
+          proofMime: selectedProofFile.mime,
+          proofBase64: selectedProofFile.base64
+        })
+      });
+    }
 
-document.getElementById('done-code').textContent = orderCode;
-document.getElementById('done-name').textContent = name + ' (' + social + ')';
-document.getElementById('done-email').textContent = email;
-document.getElementById('done-payment').textContent = payment;
-document.getElementById('done-scheme').textContent = schemeLabel;
-document.getElementById('done-dp-label').textContent = 'Total Dibayar (' + schemeLabel + ')';
-document.getElementById('done-dp').textContent = calc.qrisFee > 0
-? formatIDR(calc.finalAmount) + ' (incl. QRIS +0.3% ' + formatIDR(calc.qrisFee) + ')'
-: formatIDR(calc.finalAmount);
-document.getElementById('done-items').innerHTML = itemStrings.map(function(s) { return '<div>• ' + s + '</div>'; }).join('');
-document.getElementById('wa-preview').textContent = waText;
-document.getElementById('btn-konfirmasi-wa').href = buildWaAdminUrl(waText);
+    const waText = buildWAText(
+      orderCode, name, email, wa, social, itemStrings, calc.finalAmount, calc.qrisFee, payment
+    );
 
-document.getElementById('view-order').classList.add('hidden');
-document.getElementById('view-done').classList.remove('hidden');
-window.scrollTo({ top: 0, behavior: 'smooth' });
-} catch (e) {
-errEl.textContent = 'Gagal mengirim order. Silakan coba lagi.';
-errEl.classList.remove('hidden');
-} finally {
-btn.disabled = false;
-btn.textContent = 'Submit Order';
-}
+    document.getElementById('done-code').textContent = orderCode;
+    document.getElementById('done-name').textContent = name + ' (' + social + ')';
+    document.getElementById('done-email').textContent = email;
+    document.getElementById('done-payment').textContent = payment;
+    document.getElementById('done-scheme').textContent = schemeLabel;
+    document.getElementById('done-dp-label').textContent = 'Total Dibayar (' + schemeLabel + ')';
+    document.getElementById('done-dp').textContent = calc.qrisFee > 0
+      ? formatIDR(calc.finalAmount) + ' (incl. QRIS +0.3% ' + formatIDR(calc.qrisFee) + ')'
+      : formatIDR(calc.finalAmount);
+    document.getElementById('done-items').innerHTML = itemStrings.map(function(s) { return '<div>• ' + s + '</div>'; }).join('');
+    document.getElementById('wa-preview').textContent = waText;
+    document.getElementById('btn-konfirmasi-wa').href = buildWaAdminUrl(waText);
+
+    await loadLiveStock();
+
+    document.getElementById('view-order').classList.add('hidden');
+    document.getElementById('view-done').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    errEl.textContent = 'Gagal mengirim order. Silakan coba lagi.';
+    errEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Submit Order';
+  }
 }
 
 function copyText(elementId, btnEl) {
-const text = document.getElementById(elementId).textContent.trim();
-navigator.clipboard.writeText(text);
-const original = btnEl.textContent;
-btnEl.textContent = '✓ Tersalin';
-setTimeout(function() { btnEl.textContent = original; }, 2000);
+  const text = document.getElementById(elementId).textContent.trim();
+  navigator.clipboard.writeText(text);
+  const original = btnEl.textContent;
+  btnEl.textContent = '✓ Tersalin';
+  setTimeout(function() { btnEl.textContent = original; }, 2000);
 }
 
 function resetOrderForm() {
-Object.keys(cartQty).forEach(function(k) { cartQty[k] = 0; });
-selectedProofFile = null;
-document.getElementById('proof-file').value = '';
-document.getElementById('proof-preview-box').classList.add('hidden');
-setPaymentScheme('dp');
-document.getElementById('view-done').classList.add('hidden');
-document.getElementById('view-order').classList.remove('hidden');
+  Object.keys(cartQty).forEach(function(k) { cartQty[k] = 0; });
+  selectedProofFile = null;
+  document.getElementById('proof-file').value = '';
+  document.getElementById('proof-preview-box').classList.add('hidden');
+  setPaymentScheme('dp');
+  loadLiveStock();
+  document.getElementById('view-done').classList.add('hidden');
+  document.getElementById('view-order').classList.remove('hidden');
 }
 
 function switchTab(tab) {
-const isOrder = tab === 'order';
-document.getElementById('view-order').classList.toggle('hidden', !isOrder);
-document.getElementById('view-done').classList.add('hidden');
+  const isOrder = tab === 'order';
+  document.getElementById('view-order').classList.toggle('hidden', !isOrder);
+  document.getElementById('view-done').classList.add('hidden');
 
-document.getElementById('tab-order').className = isOrder
-? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer'
-: 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700 cursor-pointer';
+  document.getElementById('tab-order').className = isOrder
+    ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer'
+    : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700 cursor-pointer';
 }
 
 applyBannerAndQris();
 renderCatalog();
 updateSummary();
+loadLiveStock();
 </script>
 </body>
 </html>
