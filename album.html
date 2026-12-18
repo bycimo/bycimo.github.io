@@ -120,7 +120,7 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 <div class="space-y-3">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">1. Pilih Item & Jumlah</h2>
-<span class="text-xs font-semibold text-slate-500">Satuan: Rp 65.000 (DP Rp 20.000) • Set 6pcs: Rp 355.000 (DP Rp 120.000)</span>
+<span class="text-xs font-semibold text-slate-500">Satuan Rp 65k • Add-on POB Rp 15k (Full) • Set 6pcs Rp 360k • Set 6pcs + POB Rp 450k (DP 120k)</span>
 </div>
 
 <div id="catalog-list" class="grid gap-3"></div>
@@ -179,7 +179,7 @@ isi form = setuju dengan TNC diatas😊🙏🏻
 <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2">
 <div class="flex items-center justify-between gap-2">
 <span class="text-xs font-bold text-slate-900">Pilih Skema Pembayaran</span>
-<span class="text-[11px] text-slate-500">DP sesuai item • Full ikut harga item</span>
+<span class="text-[11px] text-slate-500">DP sesuai item (Add-on POB Full) • Full ikut harga item</span>
 </div>
 <div class="grid grid-cols-2 gap-2">
 <button type="button" id="btn-scheme-dp" onclick="setPaymentScheme('dp')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer">
@@ -428,49 +428,62 @@ namaTabSheet: 'NCTDREAM-JEWEL-MAKESTAR',
 gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
 };
 
-// Batas kuota per member di balik layar (tidak ditampilkan ke user; otomatis SOLD jika tercapai 23)
+// Kuota tersembunyi di balik layar (tidak ditampilkan ke customer)
 const MAX_QUOTA_PER_MEMBER = 23;
-const SET_PRODUCT_ID = 'nct-dream-jewel-set';
+const TOTAL_POB_POOL = 143;
+
+const ALBUM_MEMBER_PROD_ID = 'nct-dream-jewel-member';
+const ADDON_POB_PROD_ID = 'nct-dream-jewel-pob-addon';
+const SET_ONLY_PROD_ID = 'nct-dream-jewel-set';
+const SET_POB_PROD_ID = 'nct-dream-jewel-set-pob';
 
 // Masukkan nama variasi yang SOLD manual di sini (jika ada)
-const SOLD_VARIASI = [
-];
+const SOLD_VARIASI = [];
 
 const DAFTAR_PRODUK = [
 {
-id: 'nct-dream-jewel-member',
-nama: 'DREAM AFTER DREAM JEWEL CASE SEALED + POB RANDOM (Satuan)',
+id: ALBUM_MEMBER_PROD_ID,
+nama: 'ALBUM JEWEL SEALED (Satuan)',
 harga: 65000,
 dp: 20000,
 berat: 'Est. 190gr/pcs',
 pakaiMember: true,
-member: [
-'RENJUN',
-'JENO',
-'HAECHAN',
-'JAEMIN',
-'CHENLE',
-'JISUNG'
-]
+member: ['RENJUN', 'JENO', 'HAECHAN', 'JAEMIN', 'CHENLE', 'JISUNG']
 },
 {
-id: 'nct-dream-jewel-set',
-nama: 'SET ALL MEMBER 6PCS (SEALED + POB MAKESTAR)',
-harga: 355000,
+id: ADDON_POB_PROD_ID,
+nama: 'ADD-ON POB RANDOM (Satuan)',
+harga: 15000,
+dp: 15000, // Tanpa DP (wajib Full Payment)
+berat: 'Wajib nempel album satuan • Full',
+pakaiMember: false,
+member: []
+},
+{
+id: SET_ONLY_PROD_ID,
+nama: 'ALBUM JEWEL SET 6PCS',
+harga: 360000,
 dp: 120000,
 berat: 'Est. 190gr × 6',
+pakaiMember: false,
+member: []
+},
+{
+id: SET_POB_PROD_ID,
+nama: 'ALBUM JEWEL SEALED SET 6PCS + POB',
+harga: 450000,
+dp: 120000,
+berat: '6 album + 6 poca',
 pakaiMember: false,
 member: []
 }
 ];
 // =========================================================================
 
+const MEMBER_LIST = ['RENJUN', 'JENO', 'HAECHAN', 'JAEMIN', 'CHENLE', 'JISUNG'];
 const cartQty = {};
 const remainingMemberStock = {};
-const memberProductObj = DAFTAR_PRODUK.find(function(p) { return p.pakaiMember; });
-const MEMBER_LIST = (memberProductObj && Array.isArray(memberProductObj.member))
-  ? memberProductObj.member
-  : ['RENJUN', 'JENO', 'HAECHAN', 'JAEMIN', 'CHENLE', 'JISUNG'];
+let remainingPobPool = TOTAL_POB_POOL;
 
 DAFTAR_PRODUK.forEach(function(p) {
   if (!p.pakaiMember) {
@@ -478,9 +491,11 @@ DAFTAR_PRODUK.forEach(function(p) {
   } else {
     (p.member || []).forEach(function(m) {
       cartQty[p.id + '__' + m] = 0;
-      remainingMemberStock[String(m).trim().toUpperCase()] = MAX_QUOTA_PER_MEMBER;
     });
   }
+});
+MEMBER_LIST.forEach(function(m) {
+  remainingMemberStock[m] = MAX_QUOTA_PER_MEMBER;
 });
 
 let paymentScheme = 'dp'; // 'dp' | 'full'
@@ -492,46 +507,74 @@ const formatIDR = function(num) {
 
 function getMemberStock(mName) {
   const key = String(mName || '').trim().toUpperCase();
-  if (typeof remainingMemberStock[key] === 'number') {
-    return Math.max(0, remainingMemberStock[key]);
-  }
-  return MAX_QUOTA_PER_MEMBER;
+  return Math.max(0, Number(remainingMemberStock[key] ?? MAX_QUOTA_PER_MEMBER));
 }
 
-function getSetStock() {
-  if (!MEMBER_LIST.length) return 0;
+function getSetOnlyStock() {
   return Math.min.apply(null, MEMBER_LIST.map(function(m) {
     return getMemberStock(m);
   }));
 }
 
-function isSoldVariation(mName) {
-  const manualSold = SOLD_VARIASI.some(function(s) {
-    return String(s).trim().toUpperCase() === String(mName).trim().toUpperCase();
-  });
-  return manualSold || getMemberStock(mName) <= 0;
+function getSetPobStock() {
+  const byMember = getSetOnlyStock();
+  const byPobPool = Math.floor(Math.max(0, remainingPobPool) / 6);
+  return Math.min(byMember, byPobPool);
 }
 
-function isSetSold() {
-  const manualSetSold = SOLD_VARIASI.some(function(s) {
-    const u = String(s).trim().toUpperCase();
-    return u === SET_PRODUCT_ID.toUpperCase() || u.includes('SET ALL MEMBER') || u.includes('SET 6PCS');
+function getSelectedSingleAlbumQty() {
+  return MEMBER_LIST.reduce(function(sum, m) {
+    return sum + Number(cartQty[ALBUM_MEMBER_PROD_ID + '__' + m] || 0);
+  }, 0);
+}
+
+function isSoldVariation(mName) {
+  const u = String(mName || '').trim().toUpperCase();
+  const manual = SOLD_VARIASI.some(function(s) { return String(s).trim().toUpperCase() === u; });
+  return manual || getMemberStock(u) <= 0;
+}
+
+function isProductSold(prodId) {
+  const manual = SOLD_VARIASI.some(function(s) {
+    return String(s).trim().toUpperCase() === String(prodId).trim().toUpperCase();
   });
-  return manualSetSold || getSetStock() <= 0;
+  if (manual) return true;
+  if (prodId === SET_ONLY_PROD_ID) return getSetOnlyStock() <= 0;
+  if (prodId === SET_POB_PROD_ID) return getSetPobStock() <= 0;
+  if (prodId === ADDON_POB_PROD_ID) {
+    return remainingPobPool <= 0 || getSelectedSingleAlbumQty() <= 0;
+  }
+  return false;
 }
 
 function getMaxAddableQty(key) {
-  const currentSetQty = Number(cartQty[SET_PRODUCT_ID] || 0);
+  const curSetOnly = Number(cartQty[SET_ONLY_PROD_ID] || 0);
+  const curSetPob = Number(cartQty[SET_POB_PROD_ID] || 0);
+  const curAddonPob = Number(cartQty[ADDON_POB_PROD_ID] || 0);
+  const curSingleAlbum = getSelectedSingleAlbumQty();
 
-  if (key === SET_PRODUCT_ID) {
-    if (isSetSold()) return 0;
+  if (key === SET_ONLY_PROD_ID) {
     const minByMember = Math.min.apply(null, MEMBER_LIST.map(function(m) {
-      const mKey = String(m).trim().toUpperCase();
-      const memberProdId = memberProductObj ? memberProductObj.id : '';
-      const singleQty = memberProdId ? Number(cartQty[memberProdId + '__' + m] || 0) : 0;
-      return Math.max(0, getMemberStock(mKey) - singleQty);
+      const singleQty = Number(cartQty[ALBUM_MEMBER_PROD_ID + '__' + m] || 0);
+      return Math.max(0, getMemberStock(m) - singleQty - curSetPob);
     }));
     return Math.max(0, minByMember);
+  }
+
+  if (key === SET_POB_PROD_ID) {
+    const minByMember = Math.min.apply(null, MEMBER_LIST.map(function(m) {
+      const singleQty = Number(cartQty[ALBUM_MEMBER_PROD_ID + '__' + m] || 0);
+      return Math.max(0, getMemberStock(m) - singleQty - curSetOnly);
+    }));
+    const availPobAfterAddon = Math.max(0, remainingPobPool - curAddonPob);
+    const maxSetByPool = Math.floor(availPobAfterAddon / 6);
+    return Math.max(0, Math.min(minByMember, maxSetByPool));
+  }
+
+  if (key === ADDON_POB_PROD_ID) {
+    const availPobAfterSet = Math.max(0, remainingPobPool - (curSetPob * 6));
+    const maxByAlbum = Math.max(0, curSingleAlbum - curAddonPob);
+    return Math.max(0, Math.min(availPobAfterSet, maxByAlbum));
   }
 
   if (key.indexOf('__') !== -1) {
@@ -539,12 +582,12 @@ function getMaxAddableQty(key) {
     const prodId = parts[0];
     const varName = parts[1];
     if (isSoldVariation(varName)) return 0;
-    const availForMember = Math.max(0, getMemberStock(varName) - currentSetQty);
+    const availForMember = Math.max(0, getMemberStock(varName) - curSetOnly - curSetPob);
     const curSingle = Number(cartQty[prodId + '__' + varName] || 0);
     return Math.max(0, availForMember - curSingle);
   }
 
-  return 999;
+  return 0;
 }
 
 async function loadLiveStock() {
@@ -558,8 +601,9 @@ async function loadLiveStock() {
     if (!Array.isArray(orders)) return;
 
     MEMBER_LIST.forEach(function(m) {
-      remainingMemberStock[String(m).trim().toUpperCase()] = MAX_QUOTA_PER_MEMBER;
+      remainingMemberStock[m] = MAX_QUOTA_PER_MEMBER;
     });
+    remainingPobPool = TOTAL_POB_POOL;
 
     orders.forEach(function(order) {
       const statusText = String(order.status || '').toUpperCase();
@@ -573,34 +617,41 @@ async function loadLiveStock() {
         const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1])) : 1;
         const upper = text.toUpperCase();
 
-        if (upper.includes('SET ALL MEMBER') || upper.includes('SET 6PCS') || upper.includes('SET 6') || upper.includes('FULL SET')) {
+        if (upper.includes('SET 6PCS + POB')) {
           MEMBER_LIST.forEach(function(m) {
-            const mKey = String(m).trim().toUpperCase();
-            remainingMemberStock[mKey] = Math.max(0, remainingMemberStock[mKey] - qty);
+            remainingMemberStock[m] = Math.max(0, remainingMemberStock[m] - qty);
           });
+          remainingPobPool = Math.max(0, remainingPobPool - (qty * 6));
+        } else if (upper.includes('SET 6PCS')) {
+          MEMBER_LIST.forEach(function(m) {
+            remainingMemberStock[m] = Math.max(0, remainingMemberStock[m] - qty);
+          });
+        } else if (upper.includes('ADD-ON POB RANDOM')) {
+          remainingPobPool = Math.max(0, remainingPobPool - qty);
         } else {
           MEMBER_LIST.forEach(function(m) {
-            const mKey = String(m).trim().toUpperCase();
-            if (upper.includes('(' + mKey + ')') || new RegExp('\\b' + mKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(upper)) {
-              remainingMemberStock[mKey] = Math.max(0, remainingMemberStock[mKey] - qty);
+            if (upper.includes('(' + m + ')') || new RegExp('\\b' + m + '\\b').test(upper)) {
+              remainingMemberStock[m] = Math.max(0, remainingMemberStock[m] - qty);
             }
           });
         }
       });
     });
 
-    const maxSet = getSetStock();
-    if ((cartQty[SET_PRODUCT_ID] || 0) > maxSet) {
-      cartQty[SET_PRODUCT_ID] = maxSet;
+    if ((cartQty[SET_ONLY_PROD_ID] || 0) > getSetOnlyStock()) {
+      cartQty[SET_ONLY_PROD_ID] = getSetOnlyStock();
     }
-    if (memberProductObj) {
-      MEMBER_LIST.forEach(function(m) {
-        const k = memberProductObj.id + '__' + m;
-        const maxSingle = Math.max(0, getMemberStock(m) - (cartQty[SET_PRODUCT_ID] || 0));
-        if ((cartQty[k] || 0) > maxSingle) {
-          cartQty[k] = maxSingle;
-        }
-      });
+    if ((cartQty[SET_POB_PROD_ID] || 0) > getSetPobStock()) {
+      cartQty[SET_POB_PROD_ID] = getSetPobStock();
+    }
+    MEMBER_LIST.forEach(function(m) {
+      const k = ALBUM_MEMBER_PROD_ID + '__' + m;
+      const maxM = Math.max(0, getMemberStock(m) - (cartQty[SET_ONLY_PROD_ID] || 0) - (cartQty[SET_POB_PROD_ID] || 0));
+      if ((cartQty[k] || 0) > maxM) cartQty[k] = maxM;
+    });
+    const maxAddon = Math.max(0, Math.min(remainingPobPool - ((cartQty[SET_POB_PROD_ID] || 0) * 6), getSelectedSingleAlbumQty()));
+    if ((cartQty[ADDON_POB_PROD_ID] || 0) > maxAddon) {
+      cartQty[ADDON_POB_PROD_ID] = maxAddon;
     }
 
     renderCatalog();
@@ -619,6 +670,7 @@ function getSchemeLabel() {
 }
 
 function getUnitPay(p) {
+  if (p.id === ADDON_POB_PROD_ID) return p.harga; // Add-on POB selalu Full Payment (tanpa DP)
   return paymentScheme === 'full' ? p.harga : p.dp;
 }
 
@@ -675,33 +727,39 @@ function renderCatalog() {
 
   container.innerHTML = DAFTAR_PRODUK.map(function(p) {
     const unitPay = getUnitPay(p);
+    const isNoDpAddon = p.id === ADDON_POB_PROD_ID;
     const weightBadge = (p.berat && p.berat !== '-')
       ? '<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">' + p.berat + '</span>'
       : '';
 
-    const priceMetaHtml =
-      '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
-      '<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + ' / pcs</span>' +
-      '<span class="text-slate-300">•</span>' +
-      '<span class="text-blue-700 font-bold">' + (paymentScheme === 'full' ? 'Full' : 'DP') + ': ' + formatIDR(unitPay) + ' / pcs</span>' +
-      '<span class="text-[11px] text-slate-500">(DP: ' + formatIDR(p.dp) + ' • Full: ' + formatIDR(p.harga) + ')</span>' +
-      '</div>';
+    const priceMetaHtml = isNoDpAddon
+      ? '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
+        '<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + ' / pcs</span>' +
+        '<span class="text-slate-300">•</span>' +
+        '<span class="text-blue-700 font-bold">Full Payment: ' + formatIDR(p.harga) + ' / pcs</span>' +
+        '<span class="text-[11px] text-slate-500">(Tanpa DP)</span>' +
+        '</div>'
+      : '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
+        '<span class="text-slate-700 font-semibold">Harga: ' + formatIDR(p.harga) + ' / pcs</span>' +
+        '<span class="text-slate-300">•</span>' +
+        '<span class="text-blue-700 font-bold">' + (paymentScheme === 'full' ? 'Full' : 'DP') + ': ' + formatIDR(unitPay) + ' / pcs</span>' +
+        '<span class="text-[11px] text-slate-500">(DP: ' + formatIDR(p.dp) + ' • Full: ' + formatIDR(p.harga) + ')</span>' +
+        '</div>';
 
     if (!p.pakaiMember) {
-      const setSold = isSetSold();
-      const q = setSold ? 0 : (cartQty[p.id] || 0);
-      const canAddMore = !setSold && getMaxAddableQty(p.id) > 0;
-
-      const soldBadge = setSold
+      const sold = isProductSold(p.id);
+      const q = sold ? 0 : (cartQty[p.id] || 0);
+      const canAddMore = getMaxAddableQty(p.id) > 0;
+      const soldBadge = sold
         ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">SOLD</span>'
         : '';
 
       return (
-        '<div class="bg-white border ' + (setSold ? 'border-slate-200 opacity-75' : (q > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200')) + ' rounded-2xl p-4 sm:p-5 transition-all soft-card">' +
+        '<div class="bg-white border ' + (sold ? 'border-slate-200 opacity-75' : (q > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200')) + ' rounded-2xl p-4 sm:p-5 transition-all soft-card">' +
         '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
         '<div class="space-y-1">' +
         '<div class="flex flex-wrap items-center gap-2">' +
-        '<h3 class="font-bold ' + (setSold ? 'text-slate-400 line-through' : 'text-slate-900') + ' text-base">' + p.nama + '</h3>' +
+        '<h3 class="font-bold ' + (sold ? 'text-slate-400 line-through' : 'text-slate-900') + ' text-base">' + p.nama + '</h3>' +
         weightBadge +
         soldBadge +
         '</div>' +
@@ -780,10 +838,16 @@ function renderCatalog() {
 }
 
 function updateQty(key, delta) {
-  if (delta > 0) {
-    if (getMaxAddableQty(key) <= 0) return;
-  }
+  if (delta > 0 && getMaxAddableQty(key) <= 0) return;
   cartQty[key] = Math.max(0, (cartQty[key] || 0) + delta);
+
+  if (delta < 0 && key.indexOf('__') !== -1) {
+    const maxAddon = Math.max(0, Math.min(remainingPobPool - ((cartQty[SET_POB_PROD_ID] || 0) * 6), getSelectedSingleAlbumQty()));
+    if ((cartQty[ADDON_POB_PROD_ID] || 0) > maxAddon) {
+      cartQty[ADDON_POB_PROD_ID] = maxAddon;
+    }
+  }
+
   renderCatalog();
   updateSummary();
 }
@@ -792,12 +856,13 @@ function getSelectedLines() {
   const lines = [];
   DAFTAR_PRODUK.forEach(function(p) {
     const unitPay = getUnitPay(p);
+    const lineTag = p.id === ADDON_POB_PROD_ID ? 'Full Payment' : getSchemeLabel();
     if (!p.pakaiMember) {
-      if (p.id === SET_PRODUCT_ID && isSetSold()) return;
       const q = cartQty[p.id] || 0;
       if (q > 0) {
         lines.push({
           label: q + 'x ' + p.nama,
+          tag: lineTag,
           qty: q,
           fullSubtotal: p.harga * q,
           paySubtotal: unitPay * q
@@ -810,6 +875,7 @@ function getSelectedLines() {
         if (q > 0) {
           lines.push({
             label: q + 'x ' + p.nama + ' (' + mName + ')',
+            tag: lineTag,
             qty: q,
             fullSubtotal: p.harga * q,
             paySubtotal: unitPay * q
@@ -826,7 +892,6 @@ function updateSummary() {
   const payment = document.getElementById('cust-payment').value;
   const summaryBox = document.getElementById('summary-items');
   const feeRow = document.getElementById('qris-fee-row');
-  const payTag = paymentScheme === 'full' ? 'Full' : 'DP';
 
   if (lines.length === 0) {
     summaryBox.innerHTML = '<p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>';
@@ -844,10 +909,11 @@ function updateSummary() {
   summaryBox.innerHTML = lines.map(function(item) {
     totalFull += item.fullSubtotal;
     basePay += item.paySubtotal;
+    const tagShort = item.tag === 'Full Payment' ? 'Full' : 'DP';
     return (
       '<div class="flex justify-between items-center text-xs sm:text-sm">' +
       '<span class="text-slate-800 font-medium">' + item.label + '</span>' +
-      '<span class="text-slate-500">' + payTag + ' ' + formatIDR(item.paySubtotal) + '</span>' +
+      '<span class="text-slate-500">' + tagShort + ' ' + formatIDR(item.paySubtotal) + '</span>' +
       '</div>'
     );
   }).join('');
@@ -963,7 +1029,7 @@ async function submitOrder() {
   const basePay = lines.reduce(function(sum, l) { return sum + l.paySubtotal; }, 0);
   const calc = calculatePaymentBreakdown(basePay, payment);
   const schemeLabel = getSchemeLabel();
-  const itemStrings = lines.map(function(l) { return l.label + ' [' + schemeLabel + ']'; });
+  const itemStrings = lines.map(function(l) { return l.label + ' [' + l.tag + ']'; });
   const orderCode = (INFO_PO.prefixKode || 'PO-') + String(Date.now()).slice(-4);
   const poTitle = getActivePoTitle();
 
