@@ -8,17 +8,12 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 body {
-font-family: 'Plus Jakarta Sans', sans-serif;
-background-color: #f4f7fb;
-color: #1e293b;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #f4f7fb;
+  color: #1e293b;
 }
 .soft-card {
-box-shadow: 0 4px 20px rgba(30, 64, 175, 0.05);
-}
-input[type=number]::-webkit-inner-spin-button,
-input[type=number]::-webkit-outer-spin-button {
--webkit-appearance: none;
-margin: 0;
+  box-shadow: 0 4px 20px rgba(30, 64, 175, 0.05);
 }
 </style>
 </head>
@@ -26,498 +21,319 @@ margin: 0;
 
 <!-- Navbar -->
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
-<div class="max-w-3xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
-<div class="flex items-center gap-2.5">
-<div class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 font-extrabold text-sm text-blue-700">
-ByCimo
-</div>
-<span id="nav-po-subtitle" class="text-xs font-semibold text-slate-500 hidden sm:inline">Pre-Order</span>
-</div>
+  <div class="max-w-3xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 font-extrabold text-sm text-blue-700">
+        ByCimo
+      </div>
+      <span id="nav-po-subtitle" class="text-xs font-semibold text-slate-500 hidden sm:inline">Pre-Order</span>
+    </div>
 
-<div class="flex items-center gap-2">
-<a href="personal-order.html" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-bold text-blue-700 transition">
-Personal Order →
-</a>
-
-<nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-<button type="button" onclick="switchTab('order')" id="tab-order" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer">
-Form Order
-</button>
-<a href="https://bycimo.github.io/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700">
-Cek Status
-</a>
-</nav>
-</div>
-</div>
+    <div class="flex items-center gap-2">
+      <a href="personal-order.html" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-bold text-blue-700 transition">
+        Personal Order →
+      </a>
+      <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button type="button" onclick="switchTab('order')" id="tab-order" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer">
+          Form Order
+        </button>
+        <a href="https://bycimo.github.io/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700">
+          Cek Status
+        </a>
+      </nav>
+    </div>
+  </div>
 </header>
 
 <main class="max-w-3xl w-full mx-auto px-4 py-7 flex-1">
 
-<!-- ==================== PAGE 1: SEMUA FORM & PEMBAYARAN ==================== -->
-<section id="view-order" class="space-y-5">
+  <!-- ==================== PAGE 1: FORM ORDER ==================== -->
+  <section id="view-order" class="space-y-5">
 
-<!-- Banner Info Batch -->
-<div class="rounded-2xl bg-white border border-blue-100 p-6 soft-card">
-<div class="flex flex-wrap items-center gap-2 mb-3">
-<span id="banner-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
-ONLINE PRE-ORDER
-</span>
-<span id="banner-release" class="text-xs font-medium text-slate-500"></span>
-</div>
-<h1 id="banner-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
-OPEN PO NCT DREAM - DREAM AFTER DREAM JEWEL CASE SEALED + POB MAKESTAR
-</h1>
-<p id="banner-desc" class="text-sm text-slate-600 leading-relaxed">
-Album sealed + POB Makestar. Pilih skema DP atau Full Payment di bagian ringkasan.
-</p>
-</div>
+    <div class="rounded-2xl bg-white border border-blue-100 p-6 soft-card">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span id="banner-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+          ONLINE PRE-ORDER
+        </span>
+        <span id="banner-release" class="text-xs font-medium text-slate-500"></span>
+      </div>
+      <h1 id="banner-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
+        OPEN PO NCT DREAM - DREAM AFTER DREAM JEWEL CASE SEALED + POB MAKESTAR
+      </h1>
+      <p id="banner-desc" class="text-sm text-slate-600 leading-relaxed">
+        Album sealed + POB Makestar. Pilih skema DP atau Full Payment di bagian ringkasan.
+      </p>
+    </div>
 
-<!-- Kolom TNC & Cara Cek Order -->
-<div class="bg-white border border-amber-300 rounded-2xl p-5 sm:p-6 space-y-4 soft-card text-xs sm:text-sm text-slate-800 leading-relaxed">
-<div class="font-extrabold text-red-700">
-⚠️FORM INI HANYA UNTUK YANG SUDAH FIX ORDER
-</div>
+    <div class="bg-white border border-amber-300 rounded-2xl p-5 sm:p-6 space-y-4 soft-card text-xs sm:text-sm text-slate-800 leading-relaxed">
+      <div class="font-extrabold text-red-700">⚠️ FORM INI HANYA UNTUK YANG SUDAH FIX ORDER</div>
+      <p class="font-bold text-slate-900">
+        ALBUM SEALED X VIDEO CALL FANSIGN EVENT (POB MAKESTAR). PENGIRIMAN DARI WEBSITE BIASANYA 1–2 BULAN DENGAN ESTIMASI TIBA DI INA JANUARI / FEBRUARI.
+      </p>
+      <p class="font-bold text-slate-900">
+        HARGA YANG DIBERIKAN SUDAH BERSIH INA. APABILA TERJADI PERUBAHAN BIAYA PENGIRIMAN ATAU BERAT AKTUAL MAKA HARGA AKAN DISESUAIKAN.
+      </p>
+      <p class="font-semibold text-red-700">
+        ⚠️ Barang yang sudah diorder ke website tidak bisa dibatalkan, diganti, atau dipindah tangankan.
+      </p>
+      <p class="font-bold text-blue-900">isi form = setuju dengan TNC diatas 😊🙏🏻</p>
+    </div>
 
-<p class="font-bold text-slate-900">
-ALBUM SEALED X VIDEO CALL FANSIGN EVENT (POB MAKESTAR). PENGIRIMAN DARI WEBSITE BIASANYA 1–2 BULAN DENGAN ESTIMASI TIBA DI INA JANUARI / FEBRUARI. HARAP MAKLUM APABILA TERJADI KETERLAMBATAN PENGIRIMAN DARI PIHAK WEBSITE / BEA CUKAI
-</p>
+    <!-- 1. Katalog -->
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">1. Pilih Item & Jumlah (Price List)</h2>
+        <span class="text-xs text-slate-500">PL sudah termasuk estimasi bersih INA</span>
+      </div>
+      <div id="catalog-list" class="grid gap-3"></div>
+    </div>
 
-<p class="font-bold text-slate-900">
-HARGA YANG DIBERIKAN SUDAH BERSIH INA. APABILA TERJADI PERUBAHAN BIAYA PENGIRIMAN ATAU BERAT AKTUAL DARI PIHAK PENGIRIMAN MAKA HARGA AKAN DISESUAIKAN
-</p>
+    <!-- 2. Data Pemesan -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4 soft-card">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">2. Data Pemesan</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-blue-600">*</span></label>
+          <input type="text" id="cust-name" placeholder="Contoh: Alya Putri" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Aktif <span class="text-blue-600">*</span></label>
+          <input type="email" id="cust-email" placeholder="Contoh: alya@email.com" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp Aktif <span class="text-blue-600">*</span></label>
+          <input type="tel" id="cust-wa" placeholder="Contoh: 081234567890" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username X / IG / TikTok <span class="text-blue-600">*</span></label>
+          <input type="text" id="cust-social" placeholder="Contoh: @username (X)" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Pembayaran</label>
+          <select id="cust-payment" onchange="updateSummary()" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm outline-none">
+            <option value="QRIS (All Payment)">QRIS (All Payment)</option>
+            <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+            <option value="Transfer SeaBank">Transfer SeaBank</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="cust-note" placeholder="Misal: Tolong dipacking aman ya kak" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+      </div>
+    </div>
 
-<div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-2.5 text-xs text-slate-700">
-<div class="font-extrabold text-slate-900 text-sm">
-💓 cara cek order :
-</div>
-<ol class="list-decimal list-inside space-y-1">
-<li>buka web <a href="https://bycimo.github.io" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-700 underline hover:text-blue-800">bycimo.github.io</a></li>
-<li>masukkan nama depan dan email form. boleh nama depan saja tapi khawatir ada nama yang sama</li>
-<li>skip bagian tanggal arrived, dan klik Cek Order</li>
-</ol>
-<div class="pt-2 border-t border-blue-200/80 space-y-1">
-<div class="font-bold text-slate-900">Status :</div>
-<div>• <strong>Not done</strong> : Barang kalian masih on proses, belum ada pelunasan dan masih ongoing</div>
-<div>• <strong>Done</strong> : Orderan kalian yang sudah selesai dan berhasil dicheckout shopee</div>
-<div>• <strong>All</strong>: Semua orderan kalian baik yang ongoing, completed</div>
-</div>
-</div>
+    <!-- 3. Ringkasan & Pembayaran -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5 soft-card">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">3. Ringkasan, Pembayaran & Bukti Transfer</h2>
+        <span class="text-[11px] text-slate-500">QRIS &gt; Rp 100.000 wajib +0.3%</span>
+      </div>
 
-<p class="font-semibold text-red-700">
-⚠️ Barang yang sudah diorder ke website tidak bisa dibatalkan, diganti, atau dipindah tangankan
-</p>
+      <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-900">Pilih Skema Pembayaran</span>
+          <span class="text-[11px] text-slate-500">Add-on POB selalu Full Payment</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-scheme-dp" onclick="setPaymentScheme('dp')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm cursor-pointer">DP</button>
+          <button type="button" id="btn-scheme-full" onclick="setPaymentScheme('full')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">Full Payment</button>
+        </div>
+      </div>
 
-<p class="font-bold text-red-800 bg-red-50 border border-red-200 rounded-xl p-3.5 text-xs">
-‼️ Maksimal pelunasan sesuai tanggal yang sudah dituliskan di tabel pelunasan, apabila lewat dari 1 bulan tidak ada konfirmasi apapun atas keterlambatan maka DP dianggap HANGUS dan barang akan menjadi hak milik BYCIMO ‼️
-</p>
+      <div id="summary-items" class="space-y-2 text-sm text-slate-600 border-b border-slate-100 pb-4">
+        <p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>
+      </div>
 
-<p class="font-bold text-blue-900 pt-1">
-isi form = setuju dengan TNC diatas😊🙏🏻
-</p>
-</div>
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-slate-600">
+          <span>Total Harga Bersih</span>
+          <span id="summary-full" class="font-semibold text-slate-800">Rp 0</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span id="label-base-pay">Subtotal DP Dasar</span>
+          <span id="summary-dp-base" class="font-semibold text-slate-800">Rp 0</span>
+        </div>
+        <div id="qris-fee-row" class="hidden flex justify-between text-blue-700 text-xs sm:text-sm">
+          <span>Biaya QRIS (+0.3% di atas Rp 100.000)</span>
+          <span id="summary-qris-fee" class="font-bold">Rp 0</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>Sisa Pelunasan</span>
+          <span id="summary-rem" class="font-medium text-slate-500">Rp 0</span>
+        </div>
+        <div class="flex justify-between items-center pt-2.5 border-t border-slate-100">
+          <span id="label-final-pay" class="font-bold text-slate-900">Total Dibayar Sekarang (DP)</span>
+          <span id="summary-dp" class="text-xl font-extrabold text-blue-600">Rp 0</span>
+        </div>
+      </div>
 
-<!-- 1. Pilih Item & Kuantitas -->
-<div class="space-y-3">
-<div class="flex flex-wrap items-center justify-between gap-2">
-<h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">1. Pilih Item & Jumlah (Price List)</h2>
-<span class="text-xs text-slate-500">PL sudah termasuk estimasi bersih INA</span>
-</div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-blue-600 block">Bank BCA</span>
+            <span id="bca-number" class="text-base font-extrabold text-slate-900 tracking-wider">8555129579</span>
+            <span class="text-xs text-slate-500 block">a/n <strong>Nadifa A</strong></span>
+          </div>
+          <button type="button" onclick="copyText('bca-number', this)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-blue-700 text-xs font-semibold cursor-pointer">Salin</button>
+        </div>
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-blue-600 block">Transfer SeaBank</span>
+            <span id="seabank-number" class="text-base font-extrabold text-slate-900 tracking-wider">901061923808</span>
+            <span class="text-xs text-slate-500 block">a/n <strong>Nadifa A</strong></span>
+          </div>
+          <button type="button" onclick="copyText('seabank-number', this)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-blue-700 text-xs font-semibold cursor-pointer">Salin</button>
+        </div>
+      </div>
 
-<div id="catalog-list" class="grid gap-3"></div>
-</div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-3">
+        <div class="max-w-[220px] mx-auto bg-white p-2.5 rounded-xl border border-slate-200">
+          <img id="qris-img" src="https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg" alt="QRIS ByCimo" class="w-full h-auto rounded-lg object-contain" />
+        </div>
+        <a id="qris-download" href="https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg" download="QRIS-ByCimo.jpg" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+          ⬇ Simpan Gambar QRIS
+        </a>
+      </div>
 
-<!-- 2. Data Pemesan -->
-<div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4 soft-card">
-<h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">2. Data Pemesan</h2>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <label for="proof-file" class="text-xs font-bold text-slate-900">Upload Bukti Transfer <span class="text-blue-600">*</span></label>
+          <span class="text-[11px] text-slate-500">JPG / PNG (Maks. 5MB)</span>
+        </div>
+        <input type="file" id="proof-file" accept="image/*" onchange="handleProofSelected(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white bg-white border border-slate-200 rounded-xl p-1.5" />
+        <div id="proof-preview-box" class="hidden space-y-2 pt-1">
+          <img id="proof-preview-img" src="" alt="Preview" class="max-h-48 rounded-lg border border-slate-200 mx-auto object-contain bg-white p-1" />
+          <p id="proof-filename" class="text-[11px] text-slate-500 text-center"></p>
+        </div>
+      </div>
 
-<div class="grid sm:grid-cols-2 gap-4">
-<div>
-<label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-blue-600">*</span></label>
-<input type="text" id="cust-name" placeholder="Contoh: Alya Putri" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
-</div>
-<div>
-<label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Aktif <span class="text-blue-600">*</span></label>
-<input type="email" id="cust-email" placeholder="Contoh: alya@email.com" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
-</div>
-</div>
+      <p id="error-msg" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-lg"></p>
 
-<div class="grid sm:grid-cols-2 gap-4">
-<div>
-<label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp Aktif <span class="text-blue-600">*</span></label>
-<input type="tel" id="cust-wa" placeholder="Contoh: 081234567890" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
-</div>
-<div>
-<label class="block text-xs font-semibold text-slate-700 mb-1.5">Username X / IG / TikTok <span class="text-blue-600">*</span></label>
-<input type="text" id="cust-social" placeholder="Contoh: @username (X)" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
-</div>
-</div>
+      <button type="button" onclick="submitOrder()" id="btn-submit-order" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition cursor-pointer">
+        Submit Order
+      </button>
+    </div>
+  </section>
 
-<div class="grid sm:grid-cols-2 gap-4">
-<div>
-<label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Pembayaran</label>
-<select id="cust-payment" onchange="updateSummary()" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none transition">
-<option value="QRIS (All Payment)">QRIS (All Payment)</option>
-<option value="Transfer Bank BCA">Transfer Bank BCA</option>
-<option value="Transfer SeaBank">Transfer SeaBank</option>
-</select>
-</div>
-<div>
-<label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Tambahan (Opsional)</label>
-<input type="text" id="cust-note" placeholder="Misal: Tolong dipacking aman ya kak" class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition" />
-</div>
-</div>
-</div>
+  <!-- ==================== PAGE 2: SUKSES ==================== -->
+  <section id="view-done" class="hidden space-y-5">
+    <div class="bg-white border border-blue-200 rounded-2xl p-5 sm:p-6 space-y-5 soft-card">
+      <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4 flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-lg shrink-0">✓</div>
+        <div>
+          <h2 id="done-heading" class="text-base sm:text-lg font-extrabold text-slate-900">Pesanan PO Kamu Sudah Berhasil Masuk!</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Silakan gabung grup WA dan konfirmasi ke Admin Cimo setelah transfer.</p>
+        </div>
+      </div>
 
-<!-- 3. Ringkasan, Pembayaran & Upload Bukti Transfer -->
-<div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5 soft-card">
-<div class="flex flex-wrap items-center justify-between gap-2">
-<h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">3. Ringkasan, Pembayaran & Bukti Transfer</h2>
-<span class="text-[11px] text-slate-500">QRIS &gt; Rp 100.000 wajib +0.3%</span>
-</div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase text-slate-500 block">Kode Order Kamu</span>
+          <span id="done-code" class="text-lg font-extrabold text-blue-700">-</span>
+        </div>
+        <button type="button" onclick="copyText('done-code', this)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-blue-700 cursor-pointer">Salin Kode</button>
+      </div>
 
-<!-- Pilihan Skema Pembayaran: DP atau Full Payment -->
-<div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2">
-<div class="flex items-center justify-between gap-2">
-<span class="text-xs font-bold text-slate-900">Pilih Skema Pembayaran</span>
-<span class="text-[11px] text-slate-500">DP sesuai item (Add-on POB Full) • Full ikut harga item</span>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<button type="button" id="btn-scheme-dp" onclick="setPaymentScheme('dp')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer">
-DP
-</button>
-<button type="button" id="btn-scheme-full" onclick="setPaymentScheme('full')" class="py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer">
-Full Payment
-</button>
-</div>
-</div>
+      <div class="space-y-2 text-sm border-y border-slate-100 py-4">
+        <div class="flex justify-between"><span class="text-slate-500">Pemesan</span><span id="done-name" class="font-semibold">-</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Email</span><span id="done-email" class="font-semibold">-</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Metode Pembayaran</span><span id="done-payment" class="font-semibold">-</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Skema Bayar</span><span id="done-scheme" class="font-semibold">-</span></div>
+        <div class="flex justify-between"><span id="done-dp-label" class="text-slate-500">Total Dibayar</span><span id="done-dp" class="font-bold text-blue-700">Rp 0</span></div>
+        <div class="pt-2">
+          <span class="text-slate-500 block mb-1">Detail Item:</span>
+          <div id="done-items" class="space-y-1 text-xs text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200/80"></div>
+        </div>
+      </div>
 
-<div id="summary-items" class="space-y-2 text-sm text-slate-600 border-b border-slate-100 pb-4">
-<p class="text-slate-400 italic text-xs">Belum ada item dipilih.</p>
-</div>
+      <div class="bg-red-50 border-2 border-red-300 rounded-2xl p-4 space-y-3">
+        <p class="text-xs font-extrabold uppercase text-red-700">⚠️ WAJIB KONFIRMASI ADMIN CIMO SETELAH TRANSFER!</p>
+        <pre id="wa-preview" class="bg-white border border-red-200 rounded-xl p-3.5 text-xs text-slate-700 whitespace-pre-wrap font-mono"></pre>
+        <a id="btn-konfirmasi-wa" href="https://wa.me/6285810117201" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
+          KONFIRMASI ADMIN CIMO (APABILA SUDAH TF)
+        </a>
+      </div>
 
-<div class="space-y-1.5 text-sm">
-<div class="flex justify-between text-slate-600">
-<span>Total Harga Bersih</span>
-<span id="summary-full" class="font-semibold text-slate-800">Rp 0</span>
-</div>
-<div class="flex justify-between text-slate-600">
-<span id="label-base-pay">Subtotal DP Dasar</span>
-<span id="summary-dp-base" class="font-semibold text-slate-800">Rp 0</span>
-</div>
-<div id="qris-fee-row" class="hidden flex justify-between text-blue-700 text-xs sm:text-sm">
-<span>Biaya QRIS (+0.3% di atas Rp 100.000)</span>
-<span id="summary-qris-fee" class="font-bold">Rp 0</span>
-</div>
-<div class="flex justify-between text-slate-600">
-<span>Sisa Pelunasan</span>
-<span id="summary-rem" class="font-medium text-slate-500">Rp 0</span>
-</div>
-<div class="flex justify-between items-center pt-2.5 border-t border-slate-100">
-<span id="label-final-pay" class="font-bold text-slate-900">Total Dibayar Sekarang (DP)</span>
-<span id="summary-dp" class="text-xl font-extrabold text-blue-600">Rp 0</span>
-</div>
-</div>
-
-<!-- Rekening BCA & SeaBank -->
-<div class="grid sm:grid-cols-2 gap-3">
-<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-<div>
-<span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 block">Bank BCA</span>
-<span id="bca-number" class="text-base font-extrabold text-slate-900 tracking-wider">8555129579</span>
-<span class="text-xs text-slate-500 block">a/n <strong class="text-slate-700">Nadifa A</strong></span>
-</div>
-<button type="button" onclick="copyText('bca-number', this)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-blue-700 text-xs font-semibold transition cursor-pointer">
-Salin
-</button>
-</div>
-
-<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-<div>
-<span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 block">Transfer SeaBank</span>
-<span id="seabank-number" class="text-base font-extrabold text-slate-900 tracking-wider">901061923808</span>
-<span class="text-xs text-slate-500 block">a/n <strong class="text-slate-700">Nadifa A</strong></span>
-</div>
-<button type="button" onclick="copyText('seabank-number', this)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-blue-700 text-xs font-semibold transition cursor-pointer">
-Salin
-</button>
-</div>
-</div>
-
-<!-- QRIS -->
-<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-3">
-<div>
-<span class="text-xs font-bold text-slate-900 block">Atau Scan QRIS (Semua E-Wallet & M-Banking)</span>
-<span class="text-[11px] text-slate-500">QRIS di atas Rp 100.000 wajib tambah <strong>0.3%</strong> • Merchant: <strong class="text-slate-700">Nadifa Aulia / QRIS CIMACIMO</strong></span>
-</div>
-
-<div class="max-w-[220px] mx-auto bg-white p-2.5 rounded-xl border border-slate-200">
-<img
-id="qris-img"
-src="https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg"
-alt="QRIS Pembayaran ByCimo - Nadifa A"
-onerror="this.style.display='none'; document.getElementById('qris-placeholder').classList.remove('hidden');"
-class="w-full h-auto rounded-lg object-contain"
-/>
-<div id="qris-placeholder" class="hidden py-10 px-3 text-center border-2 border-dashed border-slate-200 rounded-lg text-slate-500">
-<p class="text-xs font-bold text-slate-700">Gambar QRIS Belum Diunggah</p>
-<p class="text-[10px] mt-1 leading-tight">Pastikan file qris.jpg tersedia di repositori GitHub</p>
-</div>
-</div>
-
-<div>
-<a id="qris-download" href="https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg" download="QRIS-ByCimo.jpg" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition">
-⬇ Simpan Gambar QRIS
-</a>
-</div>
-</div>
-
-<!-- Upload Bukti Transfer -->
-<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-<div class="flex items-center justify-between">
-<label for="proof-file" class="text-xs font-bold text-slate-900">Upload Bukti Transfer <span class="text-blue-600">*</span></label>
-<span class="text-[11px] text-slate-500">JPG / PNG (Maks. 5MB)</span>
-</div>
-
-<input
-type="file"
-id="proof-file"
-accept="image/*"
-onchange="handleProofSelected(event)"
-class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer bg-white border border-slate-200 rounded-xl p-1.5"
-/>
-
-<div id="proof-preview-box" class="hidden space-y-2 pt-1">
-<img id="proof-preview-img" src="" alt="Preview Bukti Transfer" class="max-h-48 rounded-lg border border-slate-200 mx-auto object-contain bg-white p-1" />
-<p id="proof-filename" class="text-[11px] text-slate-500 text-center"></p>
-</div>
-</div>
-
-<p id="error-msg" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-lg"></p>
-
-<button type="button" onclick="submitOrder()" id="btn-submit-order" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm transition-all shadow-sm cursor-pointer">
-Submit Order
-</button>
-</div>
-</section>
-
-<!-- ==================== PAGE 2: NOTIFIKASI SUKSES & KONFIRMASI WA ==================== -->
-<section id="view-done" class="hidden space-y-5">
-<div class="bg-white border border-blue-200 rounded-2xl p-5 sm:p-6 space-y-5 soft-card">
-
-<div class="rounded-2xl bg-blue-50 border border-blue-200 p-4 flex items-start gap-3">
-<div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-lg shrink-0">
-✓
-</div>
-<div>
-<h2 id="done-heading" class="text-base sm:text-lg font-extrabold text-slate-900">Pesanan PO Kamu Sudah Berhasil Masuk!</h2>
-<p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-Data pesanan kamu sudah tercatat. Jangan lupa join grup order WhatsApp di bawah dan lakukan konfirmasi ke Admin Cimo setelah transfer.
-</p>
-</div>
-</div>
-
-<!-- Link Grup Order WhatsApp -->
-<div class="bg-blue-600 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-<div>
-<span class="text-[11px] font-bold uppercase tracking-wider text-blue-100 block">Grup Order WhatsApp</span>
-<h3 class="text-base font-extrabold">Gabung Grup Order ByCimo</h3>
-<p class="text-xs text-blue-100 mt-0.5 break-all">https://chat.whatsapp.com/FF04WS5heXD0SdDiFcusH4</p>
-</div>
-<a
-href="https://chat.whatsapp.com/FF04WS5heXD0SdDiFcusH4"
-target="_blank"
-rel="noopener noreferrer"
-class="px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 font-extrabold text-xs text-center transition shrink-0"
->
-Buka Grup WA →
-</a>
-</div>
-
-<!-- Kode Order -->
-<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between">
-<div>
-<span class="text-[11px] uppercase tracking-wider text-slate-500 block">Kode Order Kamu</span>
-<span id="done-code" class="text-lg font-extrabold text-blue-700 tracking-wide">-</span>
-</div>
-<button type="button" onclick="copyText('done-code', this)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-xs font-semibold text-blue-700 transition cursor-pointer">
-Salin Kode
-</button>
-</div>
-
-<!-- Ringkasan -->
-<div class="space-y-2 text-sm border-y border-slate-100 py-4">
-<div class="flex justify-between">
-<span class="text-slate-500">Pemesan</span>
-<span id="done-name" class="font-semibold text-slate-900">-</span>
-</div>
-<div class="flex justify-between">
-<span class="text-slate-500">Email</span>
-<span id="done-email" class="font-semibold text-slate-900">-</span>
-</div>
-<div class="flex justify-between">
-<span class="text-slate-500">Metode Pembayaran</span>
-<span id="done-payment" class="font-semibold text-slate-900">-</span>
-</div>
-<div class="flex justify-between">
-<span class="text-slate-500">Skema Bayar</span>
-<span id="done-scheme" class="font-semibold text-slate-900">-</span>
-</div>
-<div class="flex justify-between">
-<span id="done-dp-label" class="text-slate-500">Total Dibayar</span>
-<span id="done-dp" class="font-bold text-blue-700">Rp 0</span>
-</div>
-<div class="pt-2">
-<span class="text-slate-500 block mb-1">Detail Item:</span>
-<div id="done-items" class="space-y-1 text-xs text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200/80"></div>
-</div>
-</div>
-
-<!-- Warning Wajib Konfirmasi + Tombol WA Admin -->
-<div class="bg-red-50 border-2 border-red-300 rounded-2xl p-4 space-y-3">
-<div class="space-y-1">
-<p class="text-xs font-extrabold uppercase tracking-wide text-red-700">
-⚠️ WAJIB KONFIRMASI ADMIN CIMO SETELAH TRANSFER!
-</p>
-<p class="text-xs text-red-800 leading-relaxed">
-Setelah kamu melakukan transfer, <strong>WAJIB</strong> klik tombol di bawah untuk mengirim pesan konfirmasi ke WhatsApp Admin Cimo (<strong>085810117201</strong>) agar pesananmu diverifikasi dan diproses.
-</p>
-</div>
-
-<pre id="wa-preview" class="bg-white border border-red-200 rounded-xl p-3.5 text-xs text-slate-700 whitespace-pre-wrap font-mono leading-relaxed"></pre>
-
-<a
-id="btn-konfirmasi-wa"
-href="https://wa.me/6285810117201"
-target="_blank"
-rel="noopener noreferrer"
-class="block w-full text-center py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs tracking-wide transition shadow-sm"
->
-KONFIRMASI ADMIN CIMO (APABILA SUDAH TF)
-</a>
-</div>
-
-<div class="pt-1">
-<button type="button" onclick="resetOrderForm()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer">
-Buat Pesanan Baru
-</button>
-</div>
-</div>
-</section>
+      <button type="button" onclick="resetOrderForm()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer">
+        Buat Pesanan Baru
+      </button>
+    </div>
+  </section>
 
 </main>
 
 <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
-ByCimo Group Order & Jastip System
+  ByCimo Group Order & Jastip System
 </footer>
 
 <script>
-// =========================================================================
-// PENGATURAN PO (OTOMATIS MENGIKUTI INFO_PO & DAFTAR_PRODUK)
-// =========================================================================
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbydvVTQSF5f9ceyCeJ3pyiqdw-TJaqQG9VcODrnrqy8j70axvj-LAJ-_KbSh4gWo19Kuw/exec';
 const WA_GROUP_URL = 'https://chat.whatsapp.com/FF04WS5heXD0SdDiFcusH4';
 const WA_ADMIN_NUMBER = '6285810117201';
 
 const INFO_PO = {
-badge: 'ONLINE PRE-ORDER',
-rilis: 'Makestar Video Call Fansign • ETA INA: Jan / Feb',
-judulPO: 'OPEN PO NCT DREAM - DREAM AFTER DREAM JEWEL CASE SEALED + POB MAKESTAR',
-deskripsi: 'Album sealed + POB Makestar. Pilih skema DP atau Full Payment di bagian ringkasan.',
-prefixKode: 'PO-DREAM-MS-',
-namaTabSheet: 'NCTDREAM-JEWEL-MAKESTAR',
-gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
+  badge: 'ONLINE PRE-ORDER',
+  rilis: 'Makestar Video Call Fansign • ETA INA: Jan / Feb',
+  judulPO: 'OPEN PO NCT DREAM - DREAM AFTER DREAM JEWEL CASE SEALED + POB MAKESTAR',
+  deskripsi: 'Album sealed + POB Makestar. Pilih skema DP atau Full Payment di bagian ringkasan.',
+  prefixKode: 'PO-DREAM-MS-',
+  namaTabSheet: 'NCTDREAM-JEWEL-MAKESTAR',
+  gambarQRIS: 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg'
 };
 
-const MAX_QUOTA_PER_MEMBER = 23;
-const TOTAL_POB_POOL = 143;
+// Kuota awal: 23/member (138 album) & 138 POB.
+// Sisa manual standalone (tanpa Apps Script GET):
+const INITIAL_MEMBER_STOCK = {
+  RENJUN: 22,
+  JENO: 19,
+  HAECHAN: 22,
+  JAEMIN: 21,
+  CHENLE: 22,
+  JISUNG: 21
+};
+const INITIAL_POB_POOL = 128;
 
 const ALBUM_MEMBER_PROD_ID = 'nct-dream-jewel-member';
 const ADDON_POB_PROD_ID = 'nct-dream-jewel-pob-addon';
 const SET_ONLY_PROD_ID = 'nct-dream-jewel-set';
 const SET_POB_PROD_ID = 'nct-dream-jewel-set-pob';
 
-const SOLD_VARIASI = [];
-
 const DAFTAR_PRODUK = [
-{
-id: ALBUM_MEMBER_PROD_ID,
-nama: 'ALBUM JEWEL SEALED (Satuan)',
-harga: 65000,
-dp: 20000,
-berat: 'Est. 190gr/pcs',
-pakaiMember: true,
-member: ['RENJUN', 'JENO', 'HAECHAN', 'JAEMIN', 'CHENLE', 'JISUNG']
-},
-{
-id: ADDON_POB_PROD_ID,
-nama: 'ADD-ON POB RANDOM (Satuan)',
-harga: 15000,
-dp: 15000,
-berat: 'Full Payment',
-pakaiMember: false,
-member: []
-},
-{
-id: SET_ONLY_PROD_ID,
-nama: 'ALBUM JEWEL SET 6PCS',
-harga: 360000,
-dp: 120000,
-berat: 'Est. 190gr × 6',
-pakaiMember: false,
-member: []
-},
-{
-id: SET_POB_PROD_ID,
-nama: 'ALBUM JEWEL SEALED SET 6PCS + POB',
-harga: 450000,
-dp: 120000,
-berat: '6 album + 6 poca',
-pakaiMember: false,
-member: []
-}
+  { id: ALBUM_MEMBER_PROD_ID, nama: 'ALBUM JEWEL SEALED (Satuan)', harga: 65000, dp: 20000, berat: 'Est. 190gr/pcs', pakaiMember: true, member: ['RENJUN', 'JENO', 'HAECHAN', 'JAEMIN', 'CHENLE', 'JISUNG'] },
+  { id: ADDON_POB_PROD_ID, nama: 'ADD-ON POB RANDOM (Satuan)', harga: 15000, dp: 15000, berat: 'Full Payment', pakaiMember: false, member: [] },
+  { id: SET_ONLY_PROD_ID, nama: 'ALBUM JEWEL SET 6PCS', harga: 360000, dp: 120000, berat: 'Est. 190gr × 6', pakaiMember: false, member: [] },
+  { id: SET_POB_PROD_ID, nama: 'ALBUM JEWEL SEALED SET 6PCS + POB', harga: 450000, dp: 120000, berat: '6 album + 6 poca', pakaiMember: false, member: [] }
 ];
-// =========================================================================
 
 const MEMBER_LIST = ['RENJUN', 'JENO', 'HAECHAN', 'JAEMIN', 'CHENLE', 'JISUNG'];
 const cartQty = {};
-const remainingMemberStock = {};
-let remainingPobPool = TOTAL_POB_POOL;
-
-DAFTAR_PRODUK.forEach(function(p) {
-  if (!p.pakaiMember) {
-    cartQty[p.id] = 0;
-  } else {
-    (p.member || []).forEach(function(m) {
-      cartQty[p.id + '__' + m] = 0;
-    });
-  }
-});
-MEMBER_LIST.forEach(function(m) {
-  remainingMemberStock[m] = MAX_QUOTA_PER_MEMBER;
-});
-
-let paymentScheme = 'dp'; // 'dp' | 'full'
+const remainingMemberStock = Object.assign({}, INITIAL_MEMBER_STOCK);
+let remainingPobPool = INITIAL_POB_POOL;
+let paymentScheme = 'dp';
 let selectedProofFile = null;
 
-const formatIDR = function(num) {
-  return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-};
+DAFTAR_PRODUK.forEach(function(p) {
+  if (!p.pakaiMember) cartQty[p.id] = 0;
+  else (p.member || []).forEach(function(m) { cartQty[p.id + '__' + m] = 0; });
+});
 
-function getMemberStock(mName) {
-  const key = String(mName || '').trim().toUpperCase();
-  return Math.max(0, Number(remainingMemberStock[key] ?? MAX_QUOTA_PER_MEMBER));
+const formatIDR = function(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); };
+
+function getMemberStock(m) {
+  return Math.max(0, Number(remainingMemberStock[String(m || '').toUpperCase()] || 0));
 }
 
 function getSetOnlyStock() {
-  return Math.min.apply(null, MEMBER_LIST.map(function(m) {
-    return getMemberStock(m);
-  }));
+  return Math.min.apply(null, MEMBER_LIST.map(getMemberStock));
 }
 
 function getSetPobStock() {
-  const byMember = getSetOnlyStock();
-  const byPobPool = Math.floor(Math.max(0, remainingPobPool) / 6);
-  return Math.min(byMember, byPobPool);
+  return Math.min(getSetOnlyStock(), Math.floor(Math.max(0, remainingPobPool) / 6));
 }
 
 function getSelectedSingleAlbumQty() {
@@ -526,144 +342,34 @@ function getSelectedSingleAlbumQty() {
   }, 0);
 }
 
-function isSoldVariation(mName) {
-  const u = String(mName || '').trim().toUpperCase();
-  const manual = SOLD_VARIASI.some(function(s) { return String(s).trim().toUpperCase() === u; });
-  return manual || getMemberStock(u) <= 0;
-}
-
-function isProductSold(prodId) {
-  const manual = SOLD_VARIASI.some(function(s) {
-    return String(s).trim().toUpperCase() === String(prodId).trim().toUpperCase();
-  });
-  if (manual) return true;
-  if (prodId === SET_ONLY_PROD_ID) return getSetOnlyStock() <= 0;
-  if (prodId === SET_POB_PROD_ID) return getSetPobStock() <= 0;
-  if (prodId === ADDON_POB_PROD_ID) return remainingPobPool <= 0;
-  return false;
-}
-
 function getMaxAddableQty(key) {
   const curSetOnly = Number(cartQty[SET_ONLY_PROD_ID] || 0);
   const curSetPob = Number(cartQty[SET_POB_PROD_ID] || 0);
   const curAddonPob = Number(cartQty[ADDON_POB_PROD_ID] || 0);
-  const curSingleAlbum = getSelectedSingleAlbumQty();
+  const curSingle = getSelectedSingleAlbumQty();
 
   if (key === SET_ONLY_PROD_ID) {
-    const minByMember = Math.min.apply(null, MEMBER_LIST.map(function(m) {
-      const singleQty = Number(cartQty[ALBUM_MEMBER_PROD_ID + '__' + m] || 0);
-      return Math.max(0, getMemberStock(m) - singleQty - curSetPob);
-    }));
-    return Math.max(0, minByMember);
+    return Math.max(0, Math.min.apply(null, MEMBER_LIST.map(function(m) {
+      return Math.max(0, getMemberStock(m) - Number(cartQty[ALBUM_MEMBER_PROD_ID + '__' + m] || 0) - curSetPob);
+    })));
   }
-
   if (key === SET_POB_PROD_ID) {
-    const minByMember = Math.min.apply(null, MEMBER_LIST.map(function(m) {
-      const singleQty = Number(cartQty[ALBUM_MEMBER_PROD_ID + '__' + m] || 0);
-      return Math.max(0, getMemberStock(m) - singleQty - curSetOnly);
+    const byMember = Math.min.apply(null, MEMBER_LIST.map(function(m) {
+      return Math.max(0, getMemberStock(m) - Number(cartQty[ALBUM_MEMBER_PROD_ID + '__' + m] || 0) - curSetOnly);
     }));
-    const availPobAfterAddon = Math.max(0, remainingPobPool - curAddonPob);
-    const maxSetByPool = Math.floor(availPobAfterAddon / 6);
-    return Math.max(0, Math.min(minByMember, maxSetByPool));
+    const byPool = Math.floor(Math.max(0, remainingPobPool - curAddonPob) / 6);
+    return Math.max(0, Math.min(byMember, byPool));
   }
-
   if (key === ADDON_POB_PROD_ID) {
-    if (curSingleAlbum <= 0) return 0;
-    const availPobAfterSet = Math.max(0, remainingPobPool - (curSetPob * 6));
-    const maxByAlbum = Math.max(0, curSingleAlbum - curAddonPob);
-    return Math.max(0, Math.min(availPobAfterSet, maxByAlbum));
+    if (curSingle <= 0) return 0;
+    return Math.max(0, Math.min(remainingPobPool - (curSetPob * 6), curSingle - curAddonPob));
   }
-
   if (key.indexOf('__') !== -1) {
     const parts = key.split('__');
-    const prodId = parts[0];
-    const varName = parts[1];
-    if (isSoldVariation(varName)) return 0;
-    const availForMember = Math.max(0, getMemberStock(varName) - curSetOnly - curSetPob);
-    const curSingle = Number(cartQty[prodId + '__' + varName] || 0);
-    return Math.max(0, availForMember - curSingle);
+    const m = parts[1];
+    return Math.max(0, getMemberStock(m) - curSetOnly - curSetPob - Number(cartQty[key] || 0));
   }
-
   return 0;
-}
-
-async function loadLiveStock() {
-  if (!APPS_SCRIPT_URL || !INFO_PO.namaTabSheet) return;
-
-  try {
-    const url = APPS_SCRIPT_URL + '?tab=' + encodeURIComponent(INFO_PO.namaTabSheet) + '&t=' + Date.now();
-    const res = await fetch(url);
-    if (!res.ok) return;
-    const orders = await res.json();
-    if (!Array.isArray(orders)) return;
-
-    MEMBER_LIST.forEach(function(m) {
-      remainingMemberStock[m] = MAX_QUOTA_PER_MEMBER;
-    });
-    remainingPobPool = TOTAL_POB_POOL;
-
-    orders.forEach(function(order) {
-      const statusText = String(order.status || '').toUpperCase();
-      if (statusText.includes('CANCEL') || statusText.includes('BATAL')) return;
-
-      const items = Array.isArray(order.items) ? order.items : [];
-      items.forEach(function(rawLine) {
-        const text = String(rawLine || '').trim();
-        if (!text) return;
-        const qtyMatch = text.match(/^(\d+)\s*x\s+/i);
-        const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1])) : 1;
-        const upper = text.toUpperCase();
-
-        if (upper.includes('SET 6PCS + POB')) {
-          MEMBER_LIST.forEach(function(m) {
-            remainingMemberStock[m] = Math.max(0, remainingMemberStock[m] - qty);
-          });
-          remainingPobPool = Math.max(0, remainingPobPool - (qty * 6));
-        } else if (upper.includes('SET 6PCS')) {
-          MEMBER_LIST.forEach(function(m) {
-            remainingMemberStock[m] = Math.max(0, remainingMemberStock[m] - qty);
-          });
-        } else if (upper.includes('ADD-ON POB RANDOM')) {
-          remainingPobPool = Math.max(0, remainingPobPool - qty);
-        } else {
-          MEMBER_LIST.forEach(function(m) {
-            if (upper.includes('(' + m + ')') || new RegExp('\\b' + m + '\\b').test(upper)) {
-              remainingMemberStock[m] = Math.max(0, remainingMemberStock[m] - qty);
-            }
-          });
-        }
-      });
-    });
-
-    if ((cartQty[SET_ONLY_PROD_ID] || 0) > getSetOnlyStock()) {
-      cartQty[SET_ONLY_PROD_ID] = getSetOnlyStock();
-    }
-    if ((cartQty[SET_POB_PROD_ID] || 0) > getSetPobStock()) {
-      cartQty[SET_POB_PROD_ID] = getSetPobStock();
-    }
-    MEMBER_LIST.forEach(function(m) {
-      const k = ALBUM_MEMBER_PROD_ID + '__' + m;
-      const maxM = Math.max(0, getMemberStock(m) - (cartQty[SET_ONLY_PROD_ID] || 0) - (cartQty[SET_POB_PROD_ID] || 0));
-      if ((cartQty[k] || 0) > maxM) cartQty[k] = maxM;
-    });
-    const maxAddon = Math.max(0, Math.min(remainingPobPool - ((cartQty[SET_POB_PROD_ID] || 0) * 6), getSelectedSingleAlbumQty()));
-    if ((cartQty[ADDON_POB_PROD_ID] || 0) > maxAddon) {
-      cartQty[ADDON_POB_PROD_ID] = maxAddon;
-    }
-
-    renderCatalog();
-    updateSummary();
-  } catch (e) {
-    console.warn('Sinkronisasi kuota gagal:', e);
-  }
-}
-
-function getActivePoTitle() {
-  return (INFO_PO.judulPO && String(INFO_PO.judulPO).trim()) || INFO_PO.namaTabSheet || 'PO ByCimo';
-}
-
-function getSchemeLabel() {
-  return paymentScheme === 'full' ? 'Full Payment' : 'DP';
 }
 
 function getUnitPay(p) {
@@ -673,148 +379,67 @@ function getUnitPay(p) {
 
 function setPaymentScheme(scheme) {
   paymentScheme = scheme === 'full' ? 'full' : 'dp';
-  const btnDp = document.getElementById('btn-scheme-dp');
-  const btnFull = document.getElementById('btn-scheme-full');
-
-  if (paymentScheme === 'full') {
-    btnFull.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer';
-    btnDp.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer';
-    document.getElementById('label-base-pay').textContent = 'Subtotal Full Payment';
-    document.getElementById('label-final-pay').textContent = 'Total Dibayar Sekarang (Full Payment)';
-  } else {
-    btnDp.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer';
-    btnFull.className = 'py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition cursor-pointer';
-    document.getElementById('label-base-pay').textContent = 'Subtotal DP Dasar';
-    document.getElementById('label-final-pay').textContent = 'Total Dibayar Sekarang (DP)';
-  }
-
+  document.getElementById('btn-scheme-dp').className = paymentScheme === 'dp'
+    ? 'py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm cursor-pointer'
+    : 'py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer';
+  document.getElementById('btn-scheme-full').className = paymentScheme === 'full'
+    ? 'py-2.5 px-3 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm cursor-pointer'
+    : 'py-2.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer';
+  document.getElementById('label-base-pay').textContent = paymentScheme === 'full' ? 'Subtotal Full Payment' : 'Subtotal DP Dasar';
+  document.getElementById('label-final-pay').textContent = paymentScheme === 'full' ? 'Total Dibayar Sekarang (Full Payment)' : 'Total Dibayar Sekarang (DP)';
   renderCatalog();
   updateSummary();
 }
 
-function calculatePaymentBreakdown(baseAmount, paymentMethod) {
-  const cleanBase = Math.max(0, Number(baseAmount || 0));
-  const isQRIS = String(paymentMethod || '').toUpperCase().includes('QRIS');
-  const qrisFee = (isQRIS && cleanBase > 100000) ? Math.round(cleanBase * 0.003) : 0;
-  return {
-    baseAmount: cleanBase,
-    qrisFee: qrisFee,
-    finalAmount: cleanBase + qrisFee
-  };
-}
-
-function applyBannerAndQris() {
-  const poTitle = getActivePoTitle();
-  document.title = 'ByCimo — ' + poTitle;
-  document.getElementById('nav-po-subtitle').textContent = poTitle;
-  document.getElementById('banner-badge').textContent = INFO_PO.badge || 'OPEN PO';
-  document.getElementById('banner-release').textContent = INFO_PO.rilis || '';
-  document.getElementById('banner-title').textContent = poTitle;
-  document.getElementById('banner-desc').textContent = INFO_PO.deskripsi || '';
-  document.getElementById('done-heading').textContent = 'Pesanan ' + poTitle + ' Kamu Sudah Berhasil Masuk!';
-
-  const qrisSrc = INFO_PO.gambarQRIS || 'https://raw.githubusercontent.com/bycimo/bycimo.github.io/main/qris.jpg';
-  document.getElementById('qris-img').src = qrisSrc;
-  document.getElementById('qris-download').href = qrisSrc;
-}
-
 function renderCatalog() {
   const container = document.getElementById('catalog-list');
-  if (!container) return;
-
   container.innerHTML = DAFTAR_PRODUK.map(function(p) {
     const unitPay = getUnitPay(p);
-    const isNoDpAddon = p.id === ADDON_POB_PROD_ID;
-    const weightBadge = (p.berat && p.berat !== '-')
-      ? '<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">' + p.berat + '</span>'
-      : '';
-
-    const priceMetaHtml = isNoDpAddon
-      ? '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
-        '<span class="text-slate-700 font-semibold">PL: ' + formatIDR(p.harga) + ' / pcs</span>' +
-        '<span class="text-slate-300">•</span>' +
-        '<span class="text-blue-700 font-bold">Full Payment: ' + formatIDR(p.harga) + ' / pcs</span>' +
-        '<span class="text-[11px] text-slate-500">(Tanpa DP)</span>' +
-        '</div>'
-      : '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">' +
-        '<span class="text-slate-700 font-semibold">PL: ' + formatIDR(p.harga) + ' / pcs</span>' +
-        '<span class="text-slate-300">•</span>' +
-        '<span class="text-blue-700 font-bold">' + (paymentScheme === 'full' ? 'Full' : 'DP') + ': ' + formatIDR(unitPay) + ' / pcs</span>' +
-        '<span class="text-[11px] text-slate-500">(DP: ' + formatIDR(p.dp) + ')</span>' +
-        '</div>';
+    const isAddon = p.id === ADDON_POB_PROD_ID;
+    const priceMeta = isAddon
+      ? '<div class="text-xs"><span class="font-semibold">PL: ' + formatIDR(p.harga) + ' / pcs</span> • <span class="text-blue-700 font-bold">Full Payment: ' + formatIDR(p.harga) + ' / pcs</span></div>'
+      : '<div class="text-xs"><span class="font-semibold">PL: ' + formatIDR(p.harga) + ' / pcs</span> • <span class="text-blue-700 font-bold">' + (paymentScheme === 'full' ? 'Full' : 'DP') + ': ' + formatIDR(unitPay) + ' / pcs</span> <span class="text-slate-500">(DP: ' + formatIDR(p.dp) + ')</span></div>';
 
     if (!p.pakaiMember) {
-      const sold = isProductSold(p.id);
-      const q = sold ? 0 : (cartQty[p.id] || 0);
-      const canAdd = !sold && getMaxAddableQty(p.id) > 0;
-      const extraHint = (p.id === ADDON_POB_PROD_ID && !sold && getSelectedSingleAlbumQty() === 0)
+      const q = cartQty[p.id] || 0;
+      const canAdd = getMaxAddableQty(p.id) > 0;
+      const hint = (isAddon && getSelectedSingleAlbumQty() === 0)
         ? '<span class="text-[11px] text-amber-700 block mt-0.5">Pilih minimal 1 Album Jewel Satuan dulu</span>'
         : '';
-
       return (
-        '<div class="bg-white border ' + (sold ? 'border-slate-200 opacity-75' : (q > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200')) + ' rounded-2xl p-4 sm:p-5 transition-all soft-card">' +
-        '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
-        '<div class="space-y-1">' +
-        '<div class="flex flex-wrap items-center gap-2">' +
-        '<h3 class="font-bold ' + (sold ? 'text-slate-400 line-through' : 'text-slate-900') + ' text-base">' + p.nama + '</h3>' +
-        weightBadge +
-        (sold ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">SOLD OUT</span>' : '') +
-        '</div>' +
-        priceMetaHtml +
-        extraHint +
-        '</div>' +
-        '<div class="flex items-center gap-2 self-end sm:self-center">' +
-        '<button type="button" ' + (sold || q <= 0 ? 'disabled' : 'onclick="updateQty(\'' + p.id + '\', -1)"') + ' class="w-8 h-8 rounded-lg ' + (sold || q <= 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer') + ' font-bold flex items-center justify-center transition">−</button>' +
-        '<span class="w-8 text-center font-bold text-sm text-slate-900">' + q + '</span>' +
-        '<button type="button" ' + (!canAdd ? 'disabled' : 'onclick="updateQty(\'' + p.id + '\', 1)"') + ' class="w-8 h-8 rounded-lg ' + (!canAdd ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer') + ' font-bold flex items-center justify-center transition">+</button>' +
-        '</div>' +
-        '</div>' +
+        '<div class="bg-white border ' + (q > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200') + ' rounded-2xl p-4 sm:p-5 soft-card">' +
+          '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+            '<div class="space-y-1"><h3 class="font-bold text-slate-900 text-base">' + p.nama + '</h3>' + priceMeta + hint + '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<button type="button" ' + (q <= 0 ? 'disabled' : 'onclick="updateQty(\'' + p.id + '\', -1)"') + ' class="w-8 h-8 rounded-lg ' + (q <= 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-slate-100 text-slate-800 cursor-pointer') + ' font-bold">−</button>' +
+              '<span class="w-8 text-center font-bold text-sm">' + q + '</span>' +
+              '<button type="button" ' + (!canAdd ? 'disabled' : 'onclick="updateQty(\'' + p.id + '\', 1)"') + ' class="w-8 h-8 rounded-lg ' + (!canAdd ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 text-white cursor-pointer') + ' font-bold">+</button>' +
+            '</div>' +
+          '</div>' +
         '</div>'
       );
     }
 
-    const members = p.member || [];
-    const totalVerQty = members.reduce(function(acc, m) {
-      return acc + (cartQty[p.id + '__' + m] || 0);
-    }, 0);
-
-    const memberCards = members.map(function(mName) {
-      const key = p.id + '__' + mName;
-      const sold = isSoldVariation(mName);
-      const mq = sold ? 0 : (cartQty[key] || 0);
-      const canAdd = !sold && getMaxAddableQty(key) > 0;
+    const memberCards = (p.member || []).map(function(m) {
+      const key = p.id + '__' + m;
+      const mq = cartQty[key] || 0;
+      const canAdd = getMaxAddableQty(key) > 0;
       return (
-        '<div class="flex items-center justify-between ' + (sold ? 'bg-slate-100/80 opacity-70' : 'bg-slate-50/90') + ' border ' + (sold ? 'border-slate-200' : (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200')) + ' rounded-xl px-3.5 py-2.5">' +
-        '<div>' +
-        '<span class="text-xs font-bold ' + (sold ? 'text-slate-400 line-through' : 'text-slate-900') + ' block">' + mName + '</span>' +
-        (sold
-          ? '<span class="text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded inline-block mt-0.5">SOLD OUT</span>'
-          : '<span class="text-[11px] text-slate-500">' + (mq > 0 ? mq + ' pcs dipilih' : '0 pcs') + '</span>') +
-        '</div>' +
-        '<div class="flex items-center gap-2">' +
-        '<button type="button" ' + (sold || mq <= 0 ? 'disabled' : 'onclick="updateQty(\'' + key + '\', -1)"') + ' class="w-7 h-7 rounded-lg ' + (sold || mq <= 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 cursor-pointer') + ' font-bold text-xs flex items-center justify-center transition">−</button>' +
-        '<span class="w-6 text-center font-bold text-xs text-slate-900">' + mq + '</span>' +
-        '<button type="button" ' + (!canAdd ? 'disabled' : 'onclick="updateQty(\'' + key + '\', 1)"') + ' class="w-7 h-7 rounded-lg ' + (!canAdd ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer') + ' font-bold text-xs flex items-center justify-center transition">+</button>' +
-        '</div>' +
+        '<div class="flex items-center justify-between bg-slate-50 border ' + (mq > 0 ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200') + ' rounded-xl px-3.5 py-2.5">' +
+          '<div><span class="text-xs font-bold text-slate-900 block">' + m + '</span><span class="text-[11px] text-slate-500">' + mq + ' pcs dipilih</span></div>' +
+          '<div class="flex items-center gap-2">' +
+            '<button type="button" ' + (mq <= 0 ? 'disabled' : 'onclick="updateQty(\'' + key + '\', -1)"') + ' class="w-7 h-7 rounded-lg ' + (mq <= 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-white border border-slate-200 cursor-pointer') + ' font-bold text-xs">−</button>' +
+            '<span class="w-6 text-center font-bold text-xs">' + mq + '</span>' +
+            '<button type="button" ' + (!canAdd ? 'disabled' : 'onclick="updateQty(\'' + key + '\', 1)"') + ' class="w-7 h-7 rounded-lg ' + (!canAdd ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 text-white cursor-pointer') + ' font-bold text-xs">+</button>' +
+          '</div>' +
         '</div>'
       );
     }).join('');
 
     return (
-      '<div class="bg-white border ' + (totalVerQty > 0 ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200') + ' rounded-2xl p-4 sm:p-5 transition-all space-y-3.5 soft-card">' +
-      '<div class="flex flex-wrap items-start justify-between gap-2">' +
-      '<div class="space-y-1">' +
-      '<div class="flex flex-wrap items-center gap-2">' +
-      '<h3 class="font-bold text-slate-900 text-base">' + p.nama + '</h3>' +
-      weightBadge +
-      '</div>' +
-      priceMetaHtml +
-      '</div>' +
-      '<span class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Pilih jumlah per member</span>' +
-      '</div>' +
-      '<div class="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">' +
-      memberCards +
-      '</div>' +
+      '<div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3.5 soft-card">' +
+        '<div class="space-y-1"><h3 class="font-bold text-slate-900 text-base">' + p.nama + '</h3>' + priceMeta + '</div>' +
+        '<div class="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">' + memberCards + '</div>' +
       '</div>'
     );
   }).join('');
@@ -823,13 +448,8 @@ function renderCatalog() {
 function updateQty(key, delta) {
   if (delta > 0 && getMaxAddableQty(key) <= 0) return;
   cartQty[key] = Math.max(0, (cartQty[key] || 0) + delta);
-
-  const curAddon = Number(cartQty[ADDON_POB_PROD_ID] || 0);
   const maxAddon = Math.max(0, Math.min(remainingPobPool - ((cartQty[SET_POB_PROD_ID] || 0) * 6), getSelectedSingleAlbumQty()));
-  if (curAddon > maxAddon) {
-    cartQty[ADDON_POB_PROD_ID] = maxAddon;
-  }
-
+  if ((cartQty[ADDON_POB_PROD_ID] || 0) > maxAddon) cartQty[ADDON_POB_PROD_ID] = maxAddon;
   renderCatalog();
   updateSummary();
 }
@@ -839,29 +459,12 @@ function getSelectedLines() {
   DAFTAR_PRODUK.forEach(function(p) {
     const unitPay = getUnitPay(p);
     if (!p.pakaiMember) {
-      if (isProductSold(p.id)) return;
       const q = cartQty[p.id] || 0;
-      if (q > 0) {
-        lines.push({
-          label: q + 'x ' + p.nama,
-          qty: q,
-          fullSubtotal: p.harga * q,
-          paySubtotal: unitPay * q
-        });
-      }
+      if (q > 0) lines.push({ label: q + 'x ' + p.nama, fullSubtotal: p.harga * q, paySubtotal: unitPay * q });
     } else {
-      (p.member || []).forEach(function(mName) {
-        const key = p.id + '__' + mName;
-        if (isSoldVariation(mName)) return;
-        const q = cartQty[key] || 0;
-        if (q > 0) {
-          lines.push({
-            label: q + 'x ' + p.nama + ' (' + mName + ')',
-            qty: q,
-            fullSubtotal: p.harga * q,
-            paySubtotal: unitPay * q
-          });
-        }
+      (p.member || []).forEach(function(m) {
+        const q = cartQty[p.id + '__' + m] || 0;
+        if (q > 0) lines.push({ label: q + 'x ' + p.nama + ' (' + m + ')', fullSubtotal: p.harga * q, paySubtotal: unitPay * q });
       });
     }
   });
@@ -885,29 +488,24 @@ function updateSummary() {
     return;
   }
 
-  let totalFull = 0;
-  let basePay = 0;
-
+  let totalFull = 0, basePay = 0;
   summaryBox.innerHTML = lines.map(function(item) {
     totalFull += item.fullSubtotal;
     basePay += item.paySubtotal;
-    return (
-      '<div class="flex justify-between items-center text-xs sm:text-sm">' +
-      '<span class="text-slate-800 font-medium">' + item.label + '</span>' +
-      '<span class="text-slate-500">' + payTag + ' ' + formatIDR(item.paySubtotal) + '</span>' +
-      '</div>'
-    );
+    return '<div class="flex justify-between text-xs sm:text-sm"><span class="text-slate-800 font-medium">' + item.label + '</span><span class="text-slate-500">' + payTag + ' ' + formatIDR(item.paySubtotal) + '</span></div>';
   }).join('');
 
-  const calc = calculatePaymentBreakdown(basePay, payment);
+  const isQRIS = payment.toUpperCase().includes('QRIS');
+  const qrisFee = (isQRIS && basePay > 100000) ? Math.round(basePay * 0.003) : 0;
+  const finalPay = basePay + qrisFee;
 
   document.getElementById('summary-full').textContent = formatIDR(totalFull);
-  document.getElementById('summary-dp-base').textContent = formatIDR(calc.baseAmount);
-  document.getElementById('summary-rem').textContent = formatIDR(Math.max(0, totalFull - calc.baseAmount));
-  document.getElementById('summary-dp').textContent = formatIDR(calc.finalAmount);
+  document.getElementById('summary-dp-base').textContent = formatIDR(basePay);
+  document.getElementById('summary-rem').textContent = formatIDR(Math.max(0, totalFull - basePay));
+  document.getElementById('summary-dp').textContent = formatIDR(finalPay);
 
-  if (calc.qrisFee > 0) {
-    document.getElementById('summary-qris-fee').textContent = '+' + formatIDR(calc.qrisFee);
+  if (qrisFee > 0) {
+    document.getElementById('summary-qris-fee').textContent = '+' + formatIDR(qrisFee);
     feeRow.classList.remove('hidden');
   } else {
     feeRow.classList.add('hidden');
@@ -916,64 +514,23 @@ function updateSummary() {
 
 function handleProofSelected(event) {
   const file = event.target.files[0];
-  const previewBox = document.getElementById('proof-preview-box');
-  const previewImg = document.getElementById('proof-preview-img');
-  const fileNameEl = document.getElementById('proof-filename');
   const errEl = document.getElementById('error-msg');
-
   errEl.classList.add('hidden');
-
-  if (!file) {
-    selectedProofFile = null;
-    previewBox.classList.add('hidden');
-    return;
-  }
-
+  if (!file) { selectedProofFile = null; return; }
   if (file.size > 5 * 1024 * 1024) {
-    errEl.textContent = 'Ukuran file maksimal 5MB. Silakan pilih gambar yang lebih kecil.';
+    errEl.textContent = 'Ukuran file maksimal 5MB.';
     errEl.classList.remove('hidden');
     event.target.value = '';
     return;
   }
-
   const reader = new FileReader();
   reader.onload = function(e) {
-    selectedProofFile = {
-      name: file.name,
-      mime: file.type || 'image/jpeg',
-      base64: e.target.result
-    };
-    previewImg.src = e.target.result;
-    fileNameEl.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
-    previewBox.classList.remove('hidden');
+    selectedProofFile = { name: file.name, mime: file.type || 'image/jpeg', base64: e.target.result };
+    document.getElementById('proof-preview-img').src = e.target.result;
+    document.getElementById('proof-filename').textContent = file.name;
+    document.getElementById('proof-preview-box').classList.remove('hidden');
   };
   reader.readAsDataURL(file);
-}
-
-function buildWAText(code, name, email, wa, social, items, totalPay, qrisFee, payment) {
-  const poTitle = getActivePoTitle();
-  const schemeLabel = getSchemeLabel();
-  const payLine = qrisFee > 0
-    ? 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPay) + ' (termasuk biaya QRIS +0.3%: ' + formatIDR(qrisFee) + ')'
-    : 'Total Bayar (' + schemeLabel + '): ' + formatIDR(totalPay);
-
-  return [
-    'Halo ByCimo! Saya sudah submit order (' + poTitle + '):',
-    'Kode Order: ' + code,
-    'Nama: ' + name,
-    'Email: ' + email,
-    'No. WA: ' + wa,
-    'Username: ' + social,
-    'Pesanan:',
-    items.map(function(s) { return '• ' + s; }).join('\n'),
-    'Skema Bayar: ' + schemeLabel,
-    payLine,
-    'Metode Bayar: ' + payment
-  ].join('\n');
-}
-
-function buildWaAdminUrl(waText) {
-  return 'https://wa.me/' + WA_ADMIN_NUMBER + '?text=' + encodeURIComponent(waText);
 }
 
 async function submitOrder() {
@@ -985,102 +542,90 @@ async function submitOrder() {
   const note = document.getElementById('cust-note').value.trim();
   const errEl = document.getElementById('error-msg');
   const btn = document.getElementById('btn-submit-order');
-
   const lines = getSelectedLines();
-  if (lines.length === 0) {
-    errEl.textContent = 'Pilih minimal 1 item terlebih dahulu.';
-    errEl.classList.remove('hidden');
-    return;
-  }
-  if (!name || !email || !wa || !social) {
-    errEl.textContent = 'Mohon lengkapi Nama Lengkap, Email Aktif, No. WhatsApp Aktif, dan Username X / IG / TikTok.';
-    errEl.classList.remove('hidden');
-    return;
-  }
-  if (!selectedProofFile) {
-    errEl.textContent = 'Mohon upload bukti transfer terlebih dahulu sebelum klik Submit Order.';
+
+  if (lines.length === 0 || !name || !email || !wa || !social || !selectedProofFile) {
+    errEl.textContent = 'Lengkapi item, data pemesan, dan bukti transfer terlebih dahulu.';
     errEl.classList.remove('hidden');
     return;
   }
 
   errEl.classList.add('hidden');
-  const totalFull = lines.reduce(function(sum, l) { return sum + l.fullSubtotal; }, 0);
-  const basePay = lines.reduce(function(sum, l) { return sum + l.paySubtotal; }, 0);
-  const calc = calculatePaymentBreakdown(basePay, payment);
-  const schemeLabel = getSchemeLabel();
+  const totalFull = lines.reduce(function(s, l) { return s + l.fullSubtotal; }, 0);
+  const basePay = lines.reduce(function(s, l) { return s + l.paySubtotal; }, 0);
+  const isQRIS = payment.toUpperCase().includes('QRIS');
+  const qrisFee = (isQRIS && basePay > 100000) ? Math.round(basePay * 0.003) : 0;
+  const finalPay = basePay + qrisFee;
+  const schemeLabel = paymentScheme === 'full' ? 'Full Payment' : 'DP';
   const itemStrings = lines.map(function(l) { return l.label; });
-  const orderCode = (INFO_PO.prefixKode || 'PO-') + String(Date.now()).slice(-4);
-  const poTitle = getActivePoTitle();
+  const orderCode = INFO_PO.prefixKode + String(Date.now()).slice(-4);
 
   btn.disabled = true;
   btn.textContent = 'Mengirim order...';
 
   try {
-    if (APPS_SCRIPT_URL) {
-      await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sheetName: INFO_PO.namaTabSheet,
-          orderPrefix: INFO_PO.prefixKode,
-          poTitle: poTitle,
-          dpScheme: schemeLabel,
-          waGroupUrl: WA_GROUP_URL,
-          code: orderCode,
-          name: name,
-          email: email,
-          wa: wa,
-          social: social,
-          items: itemStrings,
-          fullTotal: totalFull,
-          dpTotal: calc.finalAmount,
-          baseDP: calc.baseAmount,
-          qrisFee: calc.qrisFee,
-          payment: payment,
-          note: note,
-          proofName: selectedProofFile.name,
-          proofMime: selectedProofFile.mime,
-          proofBase64: selectedProofFile.base64
-        })
-      });
-    }
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sheetName: INFO_PO.namaTabSheet,
+        orderPrefix: INFO_PO.prefixKode,
+        poTitle: INFO_PO.judulPO,
+        dpScheme: schemeLabel,
+        waGroupUrl: WA_GROUP_URL,
+        code: orderCode,
+        name: name,
+        email: email,
+        wa: wa,
+        social: social,
+        items: itemStrings,
+        fullTotal: totalFull,
+        dpTotal: finalPay,
+        baseDP: basePay,
+        qrisFee: qrisFee,
+        payment: payment,
+        note: note,
+        proofName: selectedProofFile.name,
+        proofMime: selectedProofFile.mime,
+        proofBase64: selectedProofFile.base64
+      })
+    });
 
-    const waText = buildWAText(
-      orderCode, name, email, wa, social, itemStrings, calc.finalAmount, calc.qrisFee, payment
-    );
+    const waText = [
+      'Halo ByCimo! Saya sudah submit order (' + INFO_PO.judulPO + '):',
+      'Kode Order: ' + orderCode,
+      'Nama: ' + name,
+      'Pesanan:\n' + itemStrings.map(function(s) { return '• ' + s; }).join('\n'),
+      'Skema Bayar: ' + schemeLabel,
+      'Total Bayar: ' + formatIDR(finalPay),
+      'Metode Bayar: ' + payment
+    ].join('\n');
 
     document.getElementById('done-code').textContent = orderCode;
     document.getElementById('done-name').textContent = name + ' (' + social + ')';
     document.getElementById('done-email').textContent = email;
     document.getElementById('done-payment').textContent = payment;
     document.getElementById('done-scheme').textContent = schemeLabel;
-    document.getElementById('done-dp-label').textContent = 'Total Dibayar (' + schemeLabel + ')';
-    document.getElementById('done-dp').textContent = calc.qrisFee > 0
-      ? formatIDR(calc.finalAmount) + ' (incl. QRIS +0.3% ' + formatIDR(calc.qrisFee) + ')'
-      : formatIDR(calc.finalAmount);
+    document.getElementById('done-dp').textContent = formatIDR(finalPay);
     document.getElementById('done-items').innerHTML = itemStrings.map(function(s) { return '<div>• ' + s + '</div>'; }).join('');
     document.getElementById('wa-preview').textContent = waText;
-    document.getElementById('btn-konfirmasi-wa').href = buildWaAdminUrl(waText);
+    document.getElementById('btn-konfirmasi-wa').href = 'https://wa.me/' + WA_ADMIN_NUMBER + '?text=' + encodeURIComponent(waText);
 
     document.getElementById('view-order').classList.add('hidden');
     document.getElementById('view-done').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  } catch (e) {
-    errEl.textContent = 'Gagal mengirim order. Silakan coba lagi.';
-    errEl.classList.remove('hidden');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Submit Order';
   }
 }
 
-function copyText(elementId, btnEl) {
-  const text = document.getElementById(elementId).textContent.trim();
-  navigator.clipboard.writeText(text);
-  const original = btnEl.textContent;
-  btnEl.textContent = '✓ Tersalin';
-  setTimeout(function() { btnEl.textContent = original; }, 2000);
+function copyText(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent.trim());
+  const orig = btn.textContent;
+  btn.textContent = '✓ Tersalin';
+  setTimeout(function() { btn.textContent = orig; }, 2000);
 }
 
 function resetOrderForm() {
@@ -1097,16 +642,15 @@ function switchTab(tab) {
   const isOrder = tab === 'order';
   document.getElementById('view-order').classList.toggle('hidden', !isOrder);
   document.getElementById('view-done').classList.add('hidden');
-
-  document.getElementById('tab-order').className = isOrder
-    ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-sm cursor-pointer'
-    : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-blue-700 cursor-pointer';
 }
 
-applyBannerAndQris();
+document.getElementById('nav-po-subtitle').textContent = INFO_PO.judulPO;
+document.getElementById('banner-badge').textContent = INFO_PO.badge;
+document.getElementById('banner-release').textContent = INFO_PO.rilis;
+document.getElementById('banner-title').textContent = INFO_PO.judulPO;
+document.getElementById('banner-desc').textContent = INFO_PO.deskripsi;
 renderCatalog();
 updateSummary();
-loadLiveStock();
 </script>
 </body>
 </html>
